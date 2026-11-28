@@ -1,0 +1,28 @@
+# Long-term test override: bind-mounts on Windows to avoid WSL2 vhdx bloat.
+# Usage:
+#   docker compose -f docker-compose.dev.yml -f docker-compose.longtest.yml up -d --build
+#   docker compose -f docker-compose.dev.yml -f docker-compose.longtest.yml --profile proxy up -d --build
+# With Postgres:
+#   docker compose -f docker-compose.dev.yml -f docker-compose.postgres.yml -f docker-compose.longtest.yml up -d --build
+# Cleanup: stop containers, delete D:\docker-dev\funkarr-longtest\
+
+services:
+  funkarr:
+    volumes:
+      - D:\docker-dev\funkarr-longtest\funkarr-data:/app/data
+      - D:\docker-dev\funkarr-longtest\media:/shared
+
+  sonarr:
+    volumes:
+      - D:\docker-dev\funkarr-longtest\sonarr-config:/config
+      - D:\docker-dev\funkarr-longtest\media:/shared
+
+  radarr:
+    volumes:
+      - D:\docker-dev\funkarr-longtest\radarr-config:/config
+      - D:\docker-dev\funkarr-longtest\media:/shared
+
+  prowlarr:
+    volumes:
+      - D:\docker-dev\funkarr-longtest\prowlarr-config:/config
+
