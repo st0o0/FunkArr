@@ -12,18 +12,18 @@ concurrency:
 
 jobs:
   frontend:
-    uses: st0o0/github-workflows/.github/workflows/frontend-ci.yml@main
+    uses: st0o0/github-workflows/.github/workflows/frontend-ci.yml@v1.0.0
     with:
       project-path: src/FunkArr.UI
       lint: false
       typecheck: false
 
   dotnet:
-    uses: st0o0/github-workflows/.github/workflows/dotnet-ci.yml@main
+    uses: st0o0/github-workflows/.github/workflows/dotnet-ci.yml@v1.0.0
     with:
       solution-file: FunkArr.slnx
       locked-mode: false
       slopwatch: true
 
   commits:
-    uses: st0o0/github-workflows/.github/workflows/commitlint.yml@main
+    uses: st0o0/github-workflows/.github/workflows/commitlint.yml@v1.0.0
