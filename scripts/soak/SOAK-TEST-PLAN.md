@@ -255,6 +255,23 @@ docker compose -f docker-compose.dev.yml -f docker-compose.longtest.yml down
 bash scripts/soak/soak-collector.sh --duration 4h --restart-at 2h --interval 2m
 ```
 
+## Known Issues
+
+### Download permission mismatch
+
+FunkArr writes completed downloads with PUID/PGID 1654:1654, but the
+home-operations Sonarr/Radarr images run as `nobody:nogroup` (65534:65533).
+Sonarr cannot import completed downloads due to permission denied errors,
+which blocks the queue and prevents further searches.
+
+**Workaround** (during a running test):
+```bash
+docker exec funkarr sh -c "chmod -R 777 /shared/downloads/complete/"
+```
+
+**Proper fix**: set matching PUID/PGID across all containers in
+`docker-compose.dev.yml`, or configure FunkArr to write with 0777 umask.
+
 ## Post-Test Cleanup
 
 ```powershell
