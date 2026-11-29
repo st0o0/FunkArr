@@ -28,4 +28,7 @@ if [ -n "$download_path" ]; then
     chown "$PUID:$PGID" "$download_path"
 fi
 
+# Group-writable files so other containers sharing the same GID can import
+umask 0002
+
 exec su-exec "$user" dotnet FunkArr.dll

@@ -33,6 +33,7 @@ services:
   sonarr:
     container_name: sonarr
     image: ghcr.io/home-operations/sonarr:rolling@sha256:ec7797f30e65cc411fba6768ed575337a5787de7d06c382173df610f2d23a317
+    user: "1654:1654"
     ports:
       - "8989:8989"
     volumes:
@@ -46,6 +47,7 @@ services:
   radarr:
     container_name: radarr
     image: ghcr.io/home-operations/radarr:rolling@sha256:d259bde2be6b1997c1832cf981d50017f919b305ed3dc9ce445c4661956553f3
+    user: "1654:1654"
     ports:
       - "7878:7878"
     volumes:
@@ -59,6 +61,7 @@ services:
   prowlarr:
     container_name: prowlarr
     image: ghcr.io/home-operations/prowlarr:rolling@sha256:15b68a6e69f893a3ede6fed405594d3f5d9e9d13648246a0fefbafe4fd7f595b
+    user: "1654:1654"
     ports:
       - "9696:9696"
     volumes:
