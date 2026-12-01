@@ -15,7 +15,7 @@ namespace FunkArr.ArrApi.Newznab.Services;
 public sealed class NewznabSearchService(
     IActorRegistry registry,
     IMemoryCache cache,
-    IOptions<ArrApiOptions> arrApiOptions,
+    IOptionsMonitor<ArrApiOptions> arrApiOptions,
     RssItemBuilder rssItemBuilder,
     TimeProvider timeProvider,
     ILogger<NewznabSearchService> logger)
@@ -45,7 +45,7 @@ public sealed class NewznabSearchService(
         try
         {
             var gateway = await registry.GetAsync<ISearchManager>(ct);
-            var cacheTtl = TimeSpan.FromSeconds(arrApiOptions.Value.SearchCacheTtlSeconds);
+            var cacheTtl = TimeSpan.FromSeconds(arrApiOptions.CurrentValue.SearchCacheTtlSeconds);
             var allItems = await cache.GetOrCreateAsync(key, async entry =>
             {
                 entry.AbsoluteExpirationRelativeToNow = cacheTtl;

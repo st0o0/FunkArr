@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using FunkArr.Core.Configuration;
 using FunkArr.Enrichment.Tvdb;
+using FunkArr.Tests.Shared;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -246,10 +247,4 @@ public sealed class TvdbClientCacheTests
             => Task.FromResult(handler(request));
     }
 
-    private sealed class TestOptionsMonitor<T>(T value) : IOptionsMonitor<T>
-    {
-        public T CurrentValue => value;
-        public T Get(string? name) => value;
-        public IDisposable? OnChange(Action<T, string?> listener) => null;
-    }
 }

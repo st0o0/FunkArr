@@ -5,6 +5,7 @@ using FunkArr.ArrApi.Newznab.Services;
 using FunkArr.Core.Actors;
 using FunkArr.Messages;
 using FunkArr.Messages.Feed;
+using FunkArr.Tests.Shared;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -70,7 +71,7 @@ public sealed class NewznabFeedProbeTests : TestKit
         using var cache = new MemoryCache(new MemoryCacheOptions());
         var rssItemBuilder = new RssItemBuilder(new NewznabAttributeBuilder());
         var service = new NewznabSearchService(
-            ActorRegistry.For(Sys), cache, Options.Create(new ArrApiOptions()),
+            ActorRegistry.For(Sys), cache, new TestOptionsMonitor<ArrApiOptions>(new ArrApiOptions()),
             rssItemBuilder, TimeProvider.System, NullLogger<NewznabSearchService>.Instance);
 
         var task = service.Search(req, "http://localhost:6969", "key", TestContext.Current.CancellationToken);

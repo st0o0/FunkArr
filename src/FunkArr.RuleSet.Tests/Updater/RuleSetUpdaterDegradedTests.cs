@@ -43,7 +43,7 @@ public sealed class RuleSetUpdaterDegradedTests : TestKit, IDisposable
             factory,
             _dataFiles,
             _dataPaths,
-            new OptionsMonitorStub<RuleSetUpdaterOptions>(new RuleSetUpdaterOptions
+            new TestOptionsMonitor<RuleSetUpdaterOptions>(new RuleSetUpdaterOptions
             {
                 RefreshEnabled = true,
                 Repository = "st0o0/funkarr",
@@ -63,7 +63,7 @@ public sealed class RuleSetUpdaterDegradedTests : TestKit, IDisposable
             factory,
             _dataFiles,
             _dataPaths,
-            new OptionsMonitorStub<RuleSetUpdaterOptions>(new RuleSetUpdaterOptions
+            new TestOptionsMonitor<RuleSetUpdaterOptions>(new RuleSetUpdaterOptions
             {
                 RefreshEnabled = true,
                 Repository = "st0o0/funkarr",
@@ -111,7 +111,7 @@ public sealed class RuleSetUpdaterDegradedTests : TestKit, IDisposable
             factory,
             _dataFiles,
             _dataPaths,
-            new OptionsMonitorStub<RuleSetUpdaterOptions>(new RuleSetUpdaterOptions
+            new TestOptionsMonitor<RuleSetUpdaterOptions>(new RuleSetUpdaterOptions
             {
                 RefreshEnabled = false
             }))));
@@ -149,10 +149,4 @@ public sealed class RuleSetUpdaterDegradedTests : TestKit, IDisposable
         public HttpClient CreateClient(string name) => client;
     }
 
-    private sealed class OptionsMonitorStub<T>(T value) : IOptionsMonitor<T>
-    {
-        public T CurrentValue => value;
-        public T Get(string? name) => value;
-        public IDisposable? OnChange(Action<T, string?> listener) => null;
-    }
 }

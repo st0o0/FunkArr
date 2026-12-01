@@ -40,7 +40,7 @@ public sealed class DownloadWorkerSubtitleTests
         var state = new DownloadWorkerState();
         state.Apply(new DownloadInitialized(_testId, media));
 
-        state.SubtitleMuxed = true;
+        state.SetSubtitleMuxed(true);
 
         Assert.True(state.SubtitleMuxed);
     }
@@ -66,7 +66,7 @@ public sealed class DownloadWorkerSubtitleTests
             "ARD", 3600, 1_000_000, PersistedMediaType.Show);
         var state = new DownloadWorkerState();
         state.Apply(new DownloadInitialized(_testId, media));
-        state.SubtitleMuxed = true;
+        state.SetSubtitleMuxed(true);
 
         state.Apply(new DownloadInitialized(_testId, media));
 

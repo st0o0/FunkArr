@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.RegularExpressions;
@@ -7,9 +8,10 @@ using Terp.Diagnostics;
 
 namespace FunkArr.Scoring;
 
-public static class ScoringEngine
+public static partial class ScoringEngine
 {
     private static readonly TimeSpan _regexTimeout = TimeSpan.FromMilliseconds(100);
+    private static readonly ConcurrentDictionary<string, Regex> _regexCache = new();
     private static readonly CultureInfo _germanCulture = CultureInfo.GetCultureInfo("de-DE");
 
     public static ScoringResult Score(MatchingConfig config, ScoreCandidate[] items)
@@ -289,11 +291,14 @@ public static class ScoringEngine
         return string.Compare(left, right, StringComparison.OrdinalIgnoreCase);
     }
 
+    private static Regex GetOrCreateRegex(string pattern) =>
+        _regexCache.GetOrAdd(pattern, p => new Regex(p, RegexOptions.Compiled, _regexTimeout));
+
     private static bool EvaluateRegex(string input, string pattern)
     {
         try
         {
-            return Regex.IsMatch(input, pattern, RegexOptions.None, _regexTimeout);
+            return GetOrCreateRegex(pattern).IsMatch(input);
         }
         catch (RegexMatchTimeoutException)
         {
@@ -433,7 +438,7 @@ public static class ScoringEngine
     {
         try
         {
-            var match = Regex.Match(input, pattern, RegexOptions.None, _regexTimeout);
+            var match = GetOrCreateRegex(pattern).Match(input);
             if (!match.Success)
             {
                 return null;
@@ -459,8 +464,7 @@ public static class ScoringEngine
     {
         try
         {
-            var numericMatch = Regex.Match(text, @"(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})", RegexOptions.None,
-                _regexTimeout);
+            var numericMatch = NumericDatePattern().Match(text);
             if (numericMatch.Success)
             {
                 var day = int.Parse(numericMatch.Groups[1].Value, CultureInfo.InvariantCulture);
@@ -482,7 +486,7 @@ public static class ScoringEngine
                 }
             }
 
-            var longMatch = Regex.Match(text, @"(\d{1,2})\.\s*(\w+)\s+(\d{4})", RegexOptions.None, _regexTimeout);
+            var longMatch = LongDatePattern().Match(text);
             if (longMatch.Success &&
                 DateTime.TryParseExact(longMatch.Value, "d. MMMM yyyy", _germanCulture,
                     DateTimeStyles.None, out var germanDate))
@@ -512,12 +516,12 @@ public static class ScoringEngine
         return new MetadataSpec(id.Season, id.Episode, airedAt, id.Title);
     }
 
-    private static string NormalizeUmlauts(string input) => input
-        .Replace("ä", "ae", StringComparison.Ordinal)
-        .Replace("ö", "oe", StringComparison.Ordinal)
-        .Replace("ü", "ue", StringComparison.Ordinal)
-        .Replace("Ä", "Ae", StringComparison.Ordinal)
-        .Replace("Ö", "Oe", StringComparison.Ordinal)
-        .Replace("Ü", "Ue", StringComparison.Ordinal)
-        .Replace("ß", "ss", StringComparison.Ordinal);
+    [GeneratedRegex(@"(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})", RegexOptions.None, matchTimeoutMilliseconds: 100)]
+    private static partial Regex NumericDatePattern();
+
+    [GeneratedRegex(@"(\d{1,2})\.\s*(\w+)\s+(\d{4})", RegexOptions.None, matchTimeoutMilliseconds: 100)]
+    private static partial Regex LongDatePattern();
+
+    private static string NormalizeUmlauts(string input) =>
+        Core.Text.StringNormalization.NormalizeUmlauts(input);
 }

@@ -1,17 +1,17 @@
 using FunkArr.Core.Configuration;
+using FunkArr.Tests.Shared;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.Options;
 
 namespace FunkArr.ArrApi.Tests;
 
 public sealed class ApiKeyActionFilterTests
 {
-    private static readonly IOptions<FunkArrOptions> _options =
-        Options.Create(new FunkArrOptions { ApiKey = "test-api-key" });
+    private static readonly TestOptionsMonitor<FunkArrOptions> _options =
+        new(new FunkArrOptions { ApiKey = "test-api-key" });
 
     [Fact]
     public async Task NewznabFilter_blocks_missing_api_key()

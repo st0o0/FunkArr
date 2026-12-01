@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using FunkArr.Core.Configuration;
 using FunkArr.Enrichment.Tmdb;
+using FunkArr.Tests.Shared;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -231,13 +232,6 @@ public sealed class TmdbClientErrorTests
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
             => Task.FromResult(handler(request));
-    }
-
-    private sealed class TestOptionsMonitor<T>(T value) : IOptionsMonitor<T>
-    {
-        public T CurrentValue => value;
-        public T Get(string? name) => value;
-        public IDisposable? OnChange(Action<T, string?> listener) => null;
     }
 
     private sealed class CapturingLogger : ILogger<TmdbClient>

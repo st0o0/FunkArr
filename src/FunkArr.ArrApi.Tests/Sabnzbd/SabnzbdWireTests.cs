@@ -13,6 +13,7 @@ using FunkArr.Core.Data;
 using FunkArr.Messages;
 using FunkArr.Messages.Download;
 using FunkArr.Messages.Shared;
+using FunkArr.Tests.Shared;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -54,7 +55,7 @@ public sealed class SabnzbdWireTests : IAsyncDisposable
 
         var queue = new SabnzbdQueueService(
             registry,
-            Options.Create(downloadOptions ?? new DownloadOptions()),
+            new TestOptionsMonitor<DownloadOptions>(downloadOptions ?? new DownloadOptions()),
             _dataPaths,
             NullLogger<SabnzbdQueueService>.Instance);
         var downloads = new SabnzbdDownloadService(
@@ -432,7 +433,7 @@ public sealed class SabnzbdWireTests : IAsyncDisposable
     [Fact]
     public async Task Api_key_filter_error_body()
     {
-        var filter = new SabnzbdApiKeyFilter(Options.Create(new FunkArrOptions { ApiKey = "expected" }));
+        var filter = new SabnzbdApiKeyFilter(new TestOptionsMonitor<FunkArrOptions>(new FunkArrOptions { ApiKey = "expected" }));
         var httpContext = new DefaultHttpContext();
         httpContext.Request.QueryString = new QueryString("?apikey=wrong");
         var actionContext = new Microsoft.AspNetCore.Mvc.ActionContext(

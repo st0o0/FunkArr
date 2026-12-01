@@ -9,35 +9,34 @@ namespace FunkArr.RuleSet.DiskModel;
 
 public static class DiskJsonOptions
 {
-    public static readonly JsonSerializerOptions Default = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-        Converters =
-        {
-            new JsonStringEnumConverter<MediaType>(JsonNamingPolicy.CamelCase),
-            new JsonStringEnumConverter<FilterField>(JsonNamingPolicy.CamelCase),
-            new JsonStringEnumConverter<FilterOp>(JsonNamingPolicy.CamelCase),
-            new JsonStringEnumConverter<TitlePartType>(JsonNamingPolicy.CamelCase),
-            new JsonStringEnumConverter<EnrichmentMethod>(JsonNamingPolicy.CamelCase),
-            new JsonStringEnumConverter<RuntimeMode>(JsonNamingPolicy.CamelCase)
-        }
-    };
+    public static readonly JsonSerializerOptions Default = CreateOptions();
 
-    public static readonly JsonSerializerOptions WriteFormatted = new()
+    public static readonly JsonSerializerOptions WriteFormatted = CreateOptions(options =>
     {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-        WriteIndented = true,
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-        Converters =
+        options.WriteIndented = true;
+        options.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
+    });
+
+    private static JsonSerializerOptions CreateOptions(Action<JsonSerializerOptions>? configure = null)
+    {
+        var options = new JsonSerializerOptions
         {
-            new JsonStringEnumConverter<MediaType>(JsonNamingPolicy.CamelCase),
-            new JsonStringEnumConverter<FilterField>(JsonNamingPolicy.CamelCase),
-            new JsonStringEnumConverter<FilterOp>(JsonNamingPolicy.CamelCase),
-            new JsonStringEnumConverter<TitlePartType>(JsonNamingPolicy.CamelCase),
-            new JsonStringEnumConverter<EnrichmentMethod>(JsonNamingPolicy.CamelCase),
-            new JsonStringEnumConverter<RuntimeMode>(JsonNamingPolicy.CamelCase)
-        }
-    };
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+        };
+
+        AddDiskEnumConverters(options);
+        configure?.Invoke(options);
+        return options;
+    }
+
+    private static void AddDiskEnumConverters(JsonSerializerOptions options)
+    {
+        options.Converters.Add(new JsonStringEnumConverter<MediaType>(JsonNamingPolicy.CamelCase));
+        options.Converters.Add(new JsonStringEnumConverter<FilterField>(JsonNamingPolicy.CamelCase));
+        options.Converters.Add(new JsonStringEnumConverter<FilterOp>(JsonNamingPolicy.CamelCase));
+        options.Converters.Add(new JsonStringEnumConverter<TitlePartType>(JsonNamingPolicy.CamelCase));
+        options.Converters.Add(new JsonStringEnumConverter<EnrichmentMethod>(JsonNamingPolicy.CamelCase));
+        options.Converters.Add(new JsonStringEnumConverter<RuntimeMode>(JsonNamingPolicy.CamelCase));
+    }
 }

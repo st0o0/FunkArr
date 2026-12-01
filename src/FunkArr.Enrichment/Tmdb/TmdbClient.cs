@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using System.Net.Http.Json;
-using System.Text.Json;
 using System.Text.Json.Serialization;
 using FunkArr.Core.Configuration;
+using FunkArr.Core.Json;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
@@ -14,11 +14,6 @@ namespace FunkArr.Enrichment.Tmdb;
 public sealed class TmdbClient(HttpClient httpClient, IOptionsMonitor<TmdbOptions> options, IMemoryCache cache, ILogger<TmdbClient> log)
 {
     private static readonly TimeSpan _movieTtl = TimeSpan.FromDays(7);
-
-    private static readonly JsonSerializerOptions _jsonOptions = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-    };
 
     public bool IsConfigured => !string.IsNullOrEmpty(options.CurrentValue.ApiKey);
 
@@ -124,7 +119,7 @@ public sealed class TmdbClient(HttpClient httpClient, IOptionsMonitor<TmdbOption
             return null;
         }
 
-        return await response.Content.ReadFromJsonAsync<T>(_jsonOptions);
+        return await response.Content.ReadFromJsonAsync<T>(JsonDefaults.ExternalApi);
     }
 }
 

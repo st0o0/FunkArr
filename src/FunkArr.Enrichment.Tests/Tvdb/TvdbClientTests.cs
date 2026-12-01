@@ -1,8 +1,8 @@
 using FunkArr.Core.Configuration;
 using FunkArr.Enrichment.Tvdb;
+using FunkArr.Tests.Shared;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 
 namespace FunkArr.Enrichment.Tests.Tvdb;
 
@@ -39,13 +39,6 @@ public sealed class TvdbClientTests
 
         await Assert.ThrowsAsync<InvalidOperationException>(
             () => client.GetEpisodesAsync(83214));
-    }
-
-    private sealed class TestOptionsMonitor<T>(T value) : IOptionsMonitor<T>
-    {
-        public T CurrentValue => value;
-        public T Get(string? name) => value;
-        public IDisposable? OnChange(Action<T, string?> listener) => null;
     }
 
 }

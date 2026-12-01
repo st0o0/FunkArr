@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Text.RegularExpressions;
 using FunkArr.Core.Configuration;
 using Microsoft.Extensions.Options;
@@ -6,8 +7,8 @@ namespace FunkArr.Core.Data;
 
 public sealed partial class DataPaths
 {
-    private static readonly HashSet<char> _explicitInvalidChars =
-        ['/', '\\', ':', '*', '?', '"', '<', '>', '|', '\0'];
+    private static readonly FrozenSet<char> _explicitInvalidChars =
+        new HashSet<char>(['/', '\\', ':', '*', '?', '"', '<', '>', '|', '\0']).ToFrozenSet();
 
     internal static string SanitizeFileName(string input)
     {

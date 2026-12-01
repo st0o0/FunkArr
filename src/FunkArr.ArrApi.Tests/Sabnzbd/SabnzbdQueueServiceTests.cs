@@ -9,6 +9,7 @@ using FunkArr.Core.Data;
 using FunkArr.Messages;
 using FunkArr.Messages.Download;
 using FunkArr.Messages.Shared;
+using FunkArr.Tests.Shared;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using SabnzbdModels = FunkArr.ArrApi.Sabnzbd.Models;
@@ -43,7 +44,7 @@ public sealed class SabnzbdQueueServiceTests : IAsyncDisposable
 
         var service = new SabnzbdQueueService(
             registry,
-            Options.Create(downloadOptions ?? new DownloadOptions()),
+            new TestOptionsMonitor<DownloadOptions>(downloadOptions ?? new DownloadOptions()),
             _dataPaths,
             NullLogger<SabnzbdQueueService>.Instance);
 

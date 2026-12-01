@@ -13,7 +13,7 @@ namespace FunkArr.ArrApi.Sabnzbd.Services;
 
 public sealed class SabnzbdQueueService(
     IActorRegistry registry,
-    IOptions<DownloadOptions> downloadOptions,
+    IOptionsMonitor<DownloadOptions> downloadOptions,
     DataPaths dataPaths,
     ILogger<SabnzbdQueueService> logger)
 {
@@ -101,7 +101,7 @@ public sealed class SabnzbdQueueService(
 
     internal SabnzbdResult<SabnzbdConfigResponse> GetConfig()
     {
-        var categories = downloadOptions.Value.Categories
+        var categories = downloadOptions.CurrentValue.Categories
             .Select((c, i) => new SabnzbdCategoryConfig(
                 Name: c.Name,
                 Order: i,
@@ -110,12 +110,12 @@ public sealed class SabnzbdQueueService(
                 Priority: 0))
             .ToArray();
 
-        var tvCategories = downloadOptions.Value.Categories
+        var tvCategories = downloadOptions.CurrentValue.Categories
             .Where(c => c.Name is not ("movie" or "movies"))
             .Select(c => c.Name)
             .ToArray();
 
-        var movieCategories = downloadOptions.Value.Categories
+        var movieCategories = downloadOptions.CurrentValue.Categories
             .Where(c => c.Name is "movie" or "movies")
             .Select(c => c.Name)
             .ToArray();

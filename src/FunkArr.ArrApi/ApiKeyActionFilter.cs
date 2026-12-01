@@ -10,11 +10,11 @@ using Microsoft.Extensions.Options;
 
 namespace FunkArr.ArrApi;
 
-public abstract class ApiKeyActionFilter(IOptions<FunkArrOptions> options) : IAsyncActionFilter
+public abstract class ApiKeyActionFilter(IOptionsMonitor<FunkArrOptions> options) : IAsyncActionFilter
 {
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
-        var expectedApiKey = options.Value.ApiKey;
+        var expectedApiKey = options.CurrentValue.ApiKey;
         var apiKey = context.HttpContext.Request.Query["apikey"].FirstOrDefault();
 
         if (string.IsNullOrEmpty(apiKey) || !FixedTimeEquals(apiKey, expectedApiKey))
@@ -35,13 +35,13 @@ public abstract class ApiKeyActionFilter(IOptions<FunkArrOptions> options) : IAs
     protected abstract IActionResult CreateErrorResult();
 }
 
-public sealed class NewznabApiKeyFilter(IOptions<FunkArrOptions> options) : ApiKeyActionFilter(options)
+public sealed class NewznabApiKeyFilter(IOptionsMonitor<FunkArrOptions> options) : ApiKeyActionFilter(options)
 {
     protected override IActionResult CreateErrorResult()
         => NewznabXmlResult.Error(NewznabError.InvalidApiKey);
 }
 
-public sealed class SabnzbdApiKeyFilter(IOptions<FunkArrOptions> options) : ApiKeyActionFilter(options)
+public sealed class SabnzbdApiKeyFilter(IOptionsMonitor<FunkArrOptions> options) : ApiKeyActionFilter(options)
 {
     protected override IActionResult CreateErrorResult()
         => new JsonResult(new SabnzbdErrorResponse(false, "API Key Required"));

@@ -8,7 +8,7 @@ using FunkArr.Messages;
 using FunkArr.Messages.History;
 using FunkArr.Messages.Scoring;
 using FunkArr.Messages.Scoring.History;
-using Microsoft.Extensions.Options;
+using FunkArr.Tests.Shared;
 
 namespace FunkArr.History.Tests;
 
@@ -34,7 +34,7 @@ public sealed class HistoryWorkerTests : TestKit
 
     private IActorRef CreateWorker(string ruleSetId = "rs-test")
     {
-        var optionsMonitor = new TestOptionsMonitor(_options);
+        var optionsMonitor = new TestOptionsMonitor<ScoringHistoryOptions>(_options);
         return Sys.ActorOf(Props.Create(() => new HistoryWorker(ruleSetId, optionsMonitor)));
     }
 
@@ -212,10 +212,4 @@ public sealed class HistoryWorkerTests : TestKit
         new(requestId, "rs-test", new ScoringOrigin(SearchSource.Sonarr, "test-query"),
             timestamp ?? _now, candidateCount, matchedCount, enrichedCount, []);
 
-    private sealed class TestOptionsMonitor(ScoringHistoryOptions options) : IOptionsMonitor<ScoringHistoryOptions>
-    {
-        public ScoringHistoryOptions CurrentValue => options;
-        public ScoringHistoryOptions Get(string? name) => options;
-        public IDisposable? OnChange(Action<ScoringHistoryOptions, string?> listener) => null;
-    }
 }

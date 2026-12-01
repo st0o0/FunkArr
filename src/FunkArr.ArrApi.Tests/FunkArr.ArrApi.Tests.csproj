@@ -8,6 +8,7 @@
     <ProjectReference Include="..\FunkArr.Api\FunkArr.Api.csproj" />
     <ProjectReference Include="..\FunkArr.ArrApi\FunkArr.ArrApi.csproj" />
     <ProjectReference Include="..\FunkArr.RuleSet\FunkArr.RuleSet.csproj" />
+    <ProjectReference Include="..\FunkArr.Tests.Shared\FunkArr.Tests.Shared.csproj" />
   </ItemGroup>
 
   <ItemGroup>

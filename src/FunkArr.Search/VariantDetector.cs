@@ -3,25 +3,33 @@ using FunkArr.Messages;
 
 namespace FunkArr.Search;
 
-internal static class VariantDetector
+internal static partial class VariantDetector
 {
     private sealed record Value(MediathekVariant Variant, Regex Pattern);
 
-    private const RegexOptions Options = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
-    private static readonly TimeSpan _timeout = TimeSpan.FromMilliseconds(100);
-
     private static readonly Value[] _patterns =
     [
-        new(MediathekVariant.AudioDescription,
-            new Regex(@"\baudio-?deskription\b|\bhörfassung\b|\(\s*AD\s*\)|\bmit\s+AD\b", Options, _timeout)),
-        new(MediathekVariant.SignLanguage,
-            new Regex(@"\bgebärdensprache\b|\bDGS\b", Options, _timeout)),
-        new(MediathekVariant.PlainLanguage,
-            new Regex(@"\b(klare|leichte|einfache)r?\s+sprache\b", Options, _timeout)),
-        new(MediathekVariant.OriginalVersion,
-            new Regex(@"\boriginal(version|fassung)\b|\boriginal\s+mit\s+untertiteln?\b|\bOV\b|\bOmU\b", Options,
-                _timeout))
+        new(MediathekVariant.AudioDescription, AudioDescriptionPattern()),
+        new(MediathekVariant.SignLanguage, SignLanguagePattern()),
+        new(MediathekVariant.PlainLanguage, PlainLanguagePattern()),
+        new(MediathekVariant.OriginalVersion, OriginalVersionPattern())
     ];
+
+    [GeneratedRegex(@"\baudio-?deskription\b|\bhörfassung\b|\(\s*AD\s*\)|\bmit\s+AD\b",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 100)]
+    private static partial Regex AudioDescriptionPattern();
+
+    [GeneratedRegex(@"\bgebärdensprache\b|\bDGS\b",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 100)]
+    private static partial Regex SignLanguagePattern();
+
+    [GeneratedRegex(@"\b(klare|leichte|einfache)r?\s+sprache\b",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 100)]
+    private static partial Regex PlainLanguagePattern();
+
+    [GeneratedRegex(@"\boriginal(version|fassung)\b|\boriginal\s+mit\s+untertiteln?\b|\bOV\b|\bOmU\b",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 100)]
+    private static partial Regex OriginalVersionPattern();
 
     internal static MediathekVariant Detect(string? title, string? topic)
     {

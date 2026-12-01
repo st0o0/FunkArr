@@ -19,7 +19,7 @@ namespace FunkArr.Api;
 public static class DownloadsApiEndpoints
 {
     private static readonly TimeSpan _sseInterval = TimeSpan.FromSeconds(3);
-    private static readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web);
+    private static readonly JsonSerializerOptions _jsonOptions = Core.Json.JsonDefaults.Api;
 
     public static WebApplication MapDownloadsApi(this WebApplication app)
     {

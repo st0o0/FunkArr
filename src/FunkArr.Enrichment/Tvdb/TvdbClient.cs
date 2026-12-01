@@ -2,9 +2,9 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Text.Json;
 using System.Text.Json.Serialization;
 using FunkArr.Core.Configuration;
+using FunkArr.Core.Json;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
@@ -16,11 +16,6 @@ namespace FunkArr.Enrichment.Tvdb;
 public sealed class TvdbClient(HttpClient httpClient, IOptionsMonitor<TvdbOptions> options, IMemoryCache cache, ILogger<TvdbClient> log)
 {
     private static readonly KeyValuePair<string, object?> _apiTag = new("api", "tvdb");
-
-    private static readonly JsonSerializerOptions _jsonOptions = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-    };
 
     private string? _token;
 
@@ -97,7 +92,7 @@ public sealed class TvdbClient(HttpClient httpClient, IOptionsMonitor<TvdbOption
                 }
             }
 
-            var result = await response.Content.ReadFromJsonAsync<TvdbSeriesEpisodesResponse>(_jsonOptions);
+            var result = await response.Content.ReadFromJsonAsync<TvdbSeriesEpisodesResponse>(JsonDefaults.ExternalApi);
             if (result?.Data?.Episodes is null)
             {
                 isComplete = false;
@@ -131,10 +126,10 @@ public sealed class TvdbClient(HttpClient httpClient, IOptionsMonitor<TvdbOption
         }
 
         var loginBody = new { apikey = apiKey, pin = "" };
-        var loginResponse = await httpClient.PostAsJsonAsync("login", loginBody, _jsonOptions);
+        var loginResponse = await httpClient.PostAsJsonAsync("login", loginBody, JsonDefaults.ExternalApi);
         loginResponse.EnsureSuccessStatusCode();
 
-        var loginResult = await loginResponse.Content.ReadFromJsonAsync<TvdbLoginResponse>(_jsonOptions);
+        var loginResult = await loginResponse.Content.ReadFromJsonAsync<TvdbLoginResponse>(JsonDefaults.ExternalApi);
         _token = loginResult?.Data?.Token
             ?? throw new InvalidOperationException("TVDB login did not return a token");
 

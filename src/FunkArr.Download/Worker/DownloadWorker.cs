@@ -190,7 +190,7 @@ public sealed class DownloadWorker : ReceivePersistentActor, IWithTimers
         }
 
         var paths = ResolvePaths();
-        _state.SubtitleMuxed = msg.SubtitleMuxed;
+        _state.SetSubtitleMuxed(msg.SubtitleMuxed);
 
         if (msg.Success)
         {

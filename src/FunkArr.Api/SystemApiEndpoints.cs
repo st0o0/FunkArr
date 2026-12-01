@@ -16,10 +16,7 @@ public static class SystemApiEndpoints
 {
     private const string DefaultApiKey = "funkarr-default-api-key";
     private static readonly TimeSpan _httpTimeout = TimeSpan.FromSeconds(3);
-    private static readonly System.Text.Json.JsonSerializerOptions _sseJsonOptions = new()
-    {
-        PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase
-    };
+    private static readonly System.Text.Json.JsonSerializerOptions _sseJsonOptions = Core.Json.JsonDefaults.Api;
 
     public static WebApplication MapSystemApi(this WebApplication app)
     {

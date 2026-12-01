@@ -1,8 +1,8 @@
 using FunkArr.Core.Configuration;
 using FunkArr.Enrichment.Tmdb;
+using FunkArr.Tests.Shared;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 
 namespace FunkArr.Enrichment.Tests.Tmdb;
 
@@ -48,13 +48,6 @@ public sealed class TmdbClientTests
 
         await Assert.ThrowsAsync<InvalidOperationException>(
             () => client.FindByImdbIdAsync("tt0137523"));
-    }
-
-    private sealed class TestOptionsMonitor<T>(T value) : IOptionsMonitor<T>
-    {
-        public T CurrentValue => value;
-        public T Get(string? name) => value;
-        public IDisposable? OnChange(Action<T, string?> listener) => null;
     }
 
 }

@@ -18,11 +18,13 @@ public sealed class DownloadWorkerState
     public string? FailMessage { get; private set; }
     public FailureKind? LastFailureKind { get; private set; }
     public DownloadProgress Progress { get; private set; } = new(0, 0, 0.0);
-    public bool SubtitleMuxed { get; set; }
+    public bool SubtitleMuxed { get; private set; }
 
     public static DownloadWorkerState Empty => new();
 
     public bool IsInitialized => Media is not null;
+
+    public void SetSubtitleMuxed(bool muxed) => SubtitleMuxed = muxed;
 
     public void Apply(DownloadInitialized evt)
     {

@@ -194,15 +194,15 @@ public sealed class RuleSetResolverState
                     continue;
                 }
 
-                if (key.StartsWith("tvdb:") && int.TryParse(key[5..], out var tvdb))
+                if (key.StartsWith("tvdb:", StringComparison.Ordinal) && int.TryParse(key[5..], out var tvdb))
                 {
                     tvdbId = tvdb;
                 }
-                else if (key.StartsWith("imdb:"))
+                else if (key.StartsWith("imdb:", StringComparison.Ordinal))
                 {
                     imdbId = key[5..];
                 }
-                else if (key.StartsWith("tmdb:") && int.TryParse(key[5..], out var tmdb))
+                else if (key.StartsWith("tmdb:", StringComparison.Ordinal) && int.TryParse(key[5..], out var tmdb))
                 {
                     tmdbId = tmdb;
                 }
