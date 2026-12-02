@@ -25,7 +25,7 @@ public sealed class RuleSetDetailTests(FunkArrFixture fixture)
                 new ExternalIds(12345, null, null)),
             new RuleSetDetailResult.RuleSetSource(
                 "/community/tatort.json", "/local/tatort.json",
-                DateTime.UtcNow, DateTime.UtcNow),
+                new DateTime(2026, 1, 15, 12, 0, 0, DateTimeKind.Utc), new DateTime(2026, 1, 15, 12, 0, 0, DateTimeKind.Utc)),
             0.8f,
             [
                 new Messages.RuleSet.RuleSetDetailRule(

@@ -187,9 +187,9 @@ public sealed class HistoryStateTests
     public void Trim_UnderLimits_KeepsAll()
     {
         var state = HistoryState.Empty;
-        state.Apply(CreateEvent(timestamp: DateTimeOffset.UtcNow));
+        state.Apply(CreateEvent(timestamp: _baseTime));
 
-        state.Trim(maxSnapshots: 100, maxAgeDays: 365);
+        state.Trim(maxSnapshots: 100, maxAgeDays: 365, now: _baseTime);
 
         Assert.Single(state.Snapshots);
     }
@@ -198,11 +198,11 @@ public sealed class HistoryStateTests
     public void Trim_ExceedsMaxCount_KeepsNewest()
     {
         var state = HistoryState.Empty;
-        state.Apply(CreateEvent(timestamp: DateTimeOffset.UtcNow.AddMinutes(-3)));
-        state.Apply(CreateEvent("a0000002", timestamp: DateTimeOffset.UtcNow.AddMinutes(-2)));
-        state.Apply(CreateEvent("a0000003", timestamp: DateTimeOffset.UtcNow.AddMinutes(-1)));
+        state.Apply(CreateEvent(timestamp: _baseTime.AddMinutes(-3)));
+        state.Apply(CreateEvent("a0000002", timestamp: _baseTime.AddMinutes(-2)));
+        state.Apply(CreateEvent("a0000003", timestamp: _baseTime.AddMinutes(-1)));
 
-        state.Trim(maxSnapshots: 2, maxAgeDays: 365);
+        state.Trim(maxSnapshots: 2, maxAgeDays: 365, now: _baseTime);
 
         Assert.Equal(2, state.Snapshots.Count);
         Assert.Equal(ParseGuid("a0000002"), state.Snapshots[0].RequestId);
@@ -213,13 +213,30 @@ public sealed class HistoryStateTests
     public void Trim_OldEntries_RemovedByAge()
     {
         var state = HistoryState.Empty;
-        state.Apply(CreateEvent(timestamp: DateTimeOffset.UtcNow.AddDays(-10)));
-        state.Apply(CreateEvent("a0000002", timestamp: DateTimeOffset.UtcNow));
+        state.Apply(CreateEvent(timestamp: _baseTime.AddDays(-10)));
+        state.Apply(CreateEvent("a0000002", timestamp: _baseTime));
 
-        state.Trim(maxSnapshots: 100, maxAgeDays: 5);
+        state.Trim(maxSnapshots: 100, maxAgeDays: 5, now: _baseTime);
 
         var snapshot = Assert.Single(state.Snapshots);
         Assert.Equal(ParseGuid("a0000002"), snapshot.RequestId);
+    }
+
+    [Fact]
+    public void Trim_CutoffIsDerivedFromPassedNow_KeepsEntryExactlyAtCutoff()
+    {
+        var now = _baseTime.AddDays(40);
+        var cutoff = now.AddDays(-30);
+        var state = HistoryState.Empty;
+        state.Apply(CreateEvent("a0000001", timestamp: cutoff.AddSeconds(-1)));
+        state.Apply(CreateEvent("a0000002", timestamp: cutoff));
+        state.Apply(CreateEvent("a0000003", timestamp: cutoff.AddSeconds(1)));
+
+        state.Trim(maxSnapshots: 100, maxAgeDays: 30, now: now);
+
+        Assert.Equal(
+            [ParseGuid("a0000002"), ParseGuid("a0000003")],
+            [.. state.Snapshots.Select(s => s.RequestId)]);
     }
 
     [Fact]
@@ -227,7 +244,7 @@ public sealed class HistoryStateTests
     {
         var state = HistoryState.Empty;
 
-        state.Trim(maxSnapshots: 10, maxAgeDays: 30);
+        state.Trim(maxSnapshots: 10, maxAgeDays: 30, now: _baseTime);
 
         Assert.Empty(state.Snapshots);
     }
@@ -236,10 +253,10 @@ public sealed class HistoryStateTests
     public void Trim_AllExpired_ReturnsEmptyState()
     {
         var state = HistoryState.Empty;
-        state.Apply(CreateEvent(timestamp: DateTimeOffset.UtcNow.AddDays(-100)));
-        state.Apply(CreateEvent("a0000002", timestamp: DateTimeOffset.UtcNow.AddDays(-50)));
+        state.Apply(CreateEvent(timestamp: _baseTime.AddDays(-100)));
+        state.Apply(CreateEvent("a0000002", timestamp: _baseTime.AddDays(-50)));
 
-        state.Trim(maxSnapshots: 100, maxAgeDays: 30);
+        state.Trim(maxSnapshots: 100, maxAgeDays: 30, now: _baseTime);
 
         Assert.Empty(state.Snapshots);
     }

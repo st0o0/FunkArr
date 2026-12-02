@@ -11,6 +11,8 @@ namespace FunkArr.History.Tests;
 
 public sealed class StatsCollectorTests : TestKit
 {
+    private static readonly DateTimeOffset _lastRun = new(2026, 1, 15, 12, 0, 0, TimeSpan.Zero);
+
     private readonly TestProbe _historyRegionProbe;
     private readonly TestProbe _ruleSetResolverProbe;
 
@@ -40,7 +42,7 @@ public sealed class StatsCollectorTests : TestKit
     public void UpdateStats_ThenQueryAllStats_ReturnsUpdatedStats()
     {
         var collector = CreateCollector();
-        var stats = new ScoringStatsResult(DateTimeOffset.UtcNow, 0.5, 0.3, 10);
+        var stats = new ScoringStatsResult(_lastRun, 0.5, 0.3, 10);
 
         collector.Tell(new UpdateStats("rs-1", stats));
         collector.Tell(new QueryAllStats(), TestActor);
@@ -54,7 +56,7 @@ public sealed class StatsCollectorTests : TestKit
     public void RemoveStats_RemovesEntry()
     {
         var collector = CreateCollector();
-        var stats = new ScoringStatsResult(DateTimeOffset.UtcNow, 0.5, 0.3, 10);
+        var stats = new ScoringStatsResult(_lastRun, 0.5, 0.3, 10);
 
         collector.Tell(new UpdateStats("rs-1", stats));
         collector.Tell(new RemoveStats("rs-1"));
@@ -79,8 +81,8 @@ public sealed class StatsCollectorTests : TestKit
     public void UpdateStats_MultipleRuleSets_AllReturned()
     {
         var collector = CreateCollector();
-        var stats1 = new ScoringStatsResult(DateTimeOffset.UtcNow, 0.3, 0.2, 5);
-        var stats2 = new ScoringStatsResult(DateTimeOffset.UtcNow, 0.7, 0.5, 15);
+        var stats1 = new ScoringStatsResult(_lastRun, 0.3, 0.2, 5);
+        var stats2 = new ScoringStatsResult(_lastRun, 0.7, 0.5, 15);
 
         collector.Tell(new UpdateStats("rs-1", stats1));
         collector.Tell(new UpdateStats("rs-2", stats2));
@@ -96,8 +98,8 @@ public sealed class StatsCollectorTests : TestKit
     public void UpdateStats_SameRuleSet_Replaces()
     {
         var collector = CreateCollector();
-        var first = new ScoringStatsResult(DateTimeOffset.UtcNow, 0.3, 0.2, 5);
-        var second = new ScoringStatsResult(DateTimeOffset.UtcNow, 0.9, 0.8, 20);
+        var first = new ScoringStatsResult(_lastRun, 0.3, 0.2, 5);
+        var second = new ScoringStatsResult(_lastRun, 0.9, 0.8, 20);
 
         collector.Tell(new UpdateStats("rs-1", first));
         collector.Tell(new UpdateStats("rs-1", second));
@@ -122,7 +124,7 @@ public sealed class StatsCollectorTests : TestKit
         var historyQuery = _historyRegionProbe.ExpectMsg<QueryScoringStats>(cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal("rs-1", historyQuery.HistoryId);
 
-        _historyRegionProbe.Reply(new ScoringStatsQueryResult("rs-1", new ScoringStatsResult(DateTimeOffset.UtcNow, 0.6, 0.4, 8)));
+        _historyRegionProbe.Reply(new ScoringStatsQueryResult("rs-1", new ScoringStatsResult(_lastRun, 0.6, 0.4, 8)));
 
         AwaitCondition(() =>
         {

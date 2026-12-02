@@ -6,6 +6,7 @@ using FunkArr.Feed.Store;
 using FunkArr.Messages;
 using FunkArr.Messages.Feed;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 
 namespace FunkArr.Feed.Tests.Store;
@@ -33,7 +34,7 @@ public sealed class FeedStoreManagerRecoveryTests : TestKit
 
     public FeedStoreManagerRecoveryTests() : base(_persistenceConfig) { }
 
-    private static readonly DateTimeOffset _firstSeen = DateTimeOffset.UtcNow;
+    private static readonly DateTimeOffset _firstSeen = new(2026, 1, 15, 12, 0, 0, TimeSpan.Zero);
 
     private IActorRef CreateManager(TimeSpan? retention = null)
     {
@@ -42,7 +43,7 @@ public sealed class FeedStoreManagerRecoveryTests : TestKit
         {
             Retention = retention ?? TimeSpan.FromDays(14)
         });
-        return Sys.ActorOf(Props.Create(() => new FeedStoreManager(options, TimeProvider.System)));
+        return Sys.ActorOf(Props.Create(() => new FeedStoreManager(options, new FakeTimeProvider(_firstSeen))));
     }
 
     [Fact]
@@ -81,12 +82,12 @@ public sealed class FeedStoreManagerRecoveryTests : TestKit
         var manager = CreateManager(retention: TimeSpan.FromMilliseconds(1));
 
         manager.Tell(new PublishFeedEntries([
-            TestData.Entry("old", DateTimeOffset.UtcNow.AddDays(-1))
+            TestData.Entry("old", _firstSeen.AddDays(-1))
         ]));
         ExpectMsg<PublishFeedEntriesCompleted>(cancellationToken: TestContext.Current.CancellationToken);
 
         manager.Tell(new PublishFeedEntries([
-            TestData.Entry("new", DateTimeOffset.UtcNow)
+            TestData.Entry("new", _firstSeen)
         ]));
         ExpectMsg<PublishFeedEntriesCompleted>(cancellationToken: TestContext.Current.CancellationToken);
 

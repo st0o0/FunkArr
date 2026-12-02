@@ -123,7 +123,7 @@ public sealed class RequestModelValidationTests
     public void TestScoreRequest_empty_rules_fails()
     {
         var request = new TestScoreRequest(0.7f, [],
-            [new TestCandidate("title", "topic", "ARD", 3600, 720, null, DateTimeOffset.UtcNow.ToUnixTimeSeconds())]);
+            [new TestCandidate("title", "topic", "ARD", 3600, 720, null, new DateTimeOffset(2026, 1, 15, 12, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds())]);
 
         var results = Validate(request);
 

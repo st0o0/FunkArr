@@ -31,7 +31,7 @@ public sealed class TmdbClientErrorTests
         var handler = new MockHandler(_ => new HttpResponseMessage(HttpStatusCode.NotFound));
         var client = CreateClient(handler);
 
-        var result = await client.GetMovieDataAsync(999999);
+        var result = await client.GetMovieDataAsync(999999, TestContext.Current.CancellationToken);
 
         Assert.Null(result);
     }
@@ -42,7 +42,7 @@ public sealed class TmdbClientErrorTests
         var handler = new MockHandler(_ => new HttpResponseMessage(HttpStatusCode.TooManyRequests));
         var client = CreateClient(handler);
 
-        await Assert.ThrowsAsync<HttpRequestException>(() => client.GetMovieDataAsync(550));
+        await Assert.ThrowsAsync<HttpRequestException>(() => client.GetMovieDataAsync(550, TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -51,7 +51,7 @@ public sealed class TmdbClientErrorTests
         var handler = new MockHandler(_ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
         var client = CreateClient(handler);
 
-        await Assert.ThrowsAsync<HttpRequestException>(() => client.GetMovieDataAsync(550));
+        await Assert.ThrowsAsync<HttpRequestException>(() => client.GetMovieDataAsync(550, TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -77,7 +77,7 @@ public sealed class TmdbClientErrorTests
         });
         var client = CreateClient(handler);
 
-        var result = await client.GetMovieDataAsync(550);
+        var result = await client.GetMovieDataAsync(550, TestContext.Current.CancellationToken);
 
         Assert.NotNull(result);
         Assert.Equal("Fight Club", result.Movie.Title);
@@ -90,7 +90,7 @@ public sealed class TmdbClientErrorTests
         var logSink = new CapturingLogger();
         var client = CreateClient(handler, logSink);
 
-        await client.GetMovieDataAsync(999999);
+        await client.GetMovieDataAsync(999999, TestContext.Current.CancellationToken);
 
         foreach (var message in logSink.Messages)
         {
@@ -105,7 +105,7 @@ public sealed class TmdbClientErrorTests
         var logSink = new CapturingLogger();
         var client = CreateClient(handler, logSink);
 
-        await Assert.ThrowsAsync<HttpRequestException>(() => client.GetMovieDataAsync(550));
+        await Assert.ThrowsAsync<HttpRequestException>(() => client.GetMovieDataAsync(550, TestContext.Current.CancellationToken));
 
         foreach (var message in logSink.Messages)
         {
@@ -141,7 +141,7 @@ public sealed class TmdbClientErrorTests
         });
         var client = CreateClient(handler);
 
-        var result = await client.FindByImdbIdAsync("tt0137523");
+        var result = await client.FindByImdbIdAsync("tt0137523", TestContext.Current.CancellationToken);
 
         Assert.NotNull(result);
         Assert.Equal("Fight Club", result.Movie.Title);
@@ -153,7 +153,7 @@ public sealed class TmdbClientErrorTests
         var handler = new MockHandler(_ => JsonResponse(new { movie_results = Array.Empty<object>() }));
         var client = CreateClient(handler);
 
-        var result = await client.FindByImdbIdAsync("tt9999999");
+        var result = await client.FindByImdbIdAsync("tt9999999", TestContext.Current.CancellationToken);
 
         Assert.Null(result);
     }
@@ -175,10 +175,10 @@ public sealed class TmdbClientErrorTests
         });
         var client = CreateClient(handler);
 
-        await client.GetMovieDataAsync(550);
+        await client.GetMovieDataAsync(550, TestContext.Current.CancellationToken);
         var callsAfterFirst = httpCalls;
 
-        await client.GetMovieDataAsync(550);
+        await client.GetMovieDataAsync(550, TestContext.Current.CancellationToken);
         Assert.Equal(callsAfterFirst, httpCalls);
     }
 
@@ -210,10 +210,10 @@ public sealed class TmdbClientErrorTests
         });
         var client = CreateClient(handler);
 
-        await client.FindByImdbIdAsync("tt0137523");
+        await client.FindByImdbIdAsync("tt0137523", TestContext.Current.CancellationToken);
         var callsAfterFind = httpCalls;
 
-        var result = await client.GetMovieDataAsync(550);
+        var result = await client.GetMovieDataAsync(550, TestContext.Current.CancellationToken);
         Assert.Equal(callsAfterFind, httpCalls);
         Assert.NotNull(result);
         Assert.Equal("Fight Club", result.Movie.Title);

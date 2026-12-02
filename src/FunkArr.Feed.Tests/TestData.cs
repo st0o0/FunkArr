@@ -8,6 +8,8 @@ namespace FunkArr.Feed.Tests;
 
 internal static class TestData
 {
+    internal static readonly DateTimeOffset Timestamp = new(2026, 1, 15, 12, 0, 0, TimeSpan.Zero);
+
     internal static MediathekItem Item(
         string title = "Herz aus Eis",
         string topic = "Tatort",

@@ -4,6 +4,7 @@ using FunkArr.ArrApi.Newznab.Services;
 using FunkArr.Messages;
 using FunkArr.Messages.Search;
 using FunkArr.Messages.Shared;
+using Microsoft.Extensions.Time.Testing;
 
 namespace FunkArr.ArrApi.Tests.Newznab;
 
@@ -12,7 +13,7 @@ public sealed class SearchResultMappingTests
     private const string BaseUrl = "http://localhost:6969";
     private const string ApiKey = "test-key";
     private static readonly NewznabAttributeBuilder _attributeBuilder = new();
-    private static readonly RssItemBuilder _rssItemBuilder = new(_attributeBuilder);
+    private static readonly RssItemBuilder _rssItemBuilder = new(_attributeBuilder, TimeProvider.System);
 
     [Fact]
     public void ToRss_maps_search_items_to_rss()
@@ -84,6 +85,21 @@ public sealed class SearchResultMappingTests
         Assert.Equal(
             new NzbPayload("Film", "https://example.com/f.mp4", "https://example.com/f.vtt", "ZDF", 200, 5, MediaType.Movie),
             decoded);
+    }
+
+    [Fact]
+    public void ToRss_uses_time_provider_when_item_has_no_air_date()
+    {
+        var clock = new FakeTimeProvider(new DateTimeOffset(2026, 3, 4, 5, 6, 7, TimeSpan.Zero));
+        var builder = new RssItemBuilder(_attributeBuilder, clock);
+        var items = new[]
+        {
+            new SearchResultItem("Test", "ARD", "Tatort", "url", 5400, 100, 720, null, 0.9)
+        };
+
+        var rss = builder.ToRss(items, 1, 0, BaseUrl, ApiKey, NewznabCategory.Tv);
+
+        Assert.Equal("Wed, 04 Mar 2026 05:06:07 GMT", Assert.Single(rss.Channel.Items).PubDate);
     }
 
     [Fact]

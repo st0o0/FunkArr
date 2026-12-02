@@ -1,67 +1,95 @@
+using System.Reflection;
+using FFmpeg.Rx;
 using FunkArr.Download.Ffmpeg;
 
 namespace FunkArr.Download.Tests.Ffmpeg;
 
 public sealed class RemuxerTests
 {
-    [Fact]
-    public async Task BuildSession_direct_mp4_creates_session()
-    {
-        var input = new FfmpegInput("https://example.com/video.mp4", null, "/tmp/out.mkv", null, null, false);
+    private const string CommonPrefix = "-progress pipe:1 -user_agent \"Mozilla/5.0\" ";
 
+    private static async Task<string> BuildArguments(FfmpegInput input)
+    {
         await using var session = FfmpegProcess.BuildSession(input);
 
-        Assert.NotNull(session);
+        // The session exposes no public command line; the serialized arguments are the only observable result.
+        return (string)typeof(FfmpegSession)
+            .GetField("_args", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .GetValue(session)!;
     }
 
     [Fact]
-    public async Task BuildSession_hls_creates_session()
+    public async Task BuildSession_direct_mp4_copies_streams_without_bitstream_filter()
+    {
+        var input = new FfmpegInput("https://example.com/video.mp4", null, "/tmp/out.mkv", null, null, false);
+
+        var args = await BuildArguments(input);
+
+        Assert.Equal(
+            CommonPrefix + "-i https://example.com/video.mp4 -map 0:v:0 -map 0:a:0 -c:v copy -c:a copy -y \"/tmp/out.mkv\" ",
+            args);
+    }
+
+    [Fact]
+    public async Task BuildSession_hls_adds_aac_adtstoasc_bitstream_filter()
     {
         var input = new FfmpegInput("https://example.com/stream.m3u8", null, "/tmp/out.mkv", null, null, true);
 
-        await using var session = FfmpegProcess.BuildSession(input);
+        var args = await BuildArguments(input);
 
-        Assert.NotNull(session);
+        Assert.Equal(
+            CommonPrefix + "-i https://example.com/stream.m3u8 -map 0:v:0 -map 0:a:0 -c:v copy -c:a copy "
+            + "-bsf:a aac_adtstoasc=no_validation=1 -y \"/tmp/out.mkv\" ",
+            args);
     }
 
     [Fact]
-    public async Task BuildSession_with_subtitle_creates_session()
+    public async Task BuildSession_with_subtitle_maps_second_input_as_srt()
     {
         var input = new FfmpegInput("https://example.com/video.mp4", "/tmp/subtitle.srt", "/tmp/out.mkv", null, null, false);
 
-        await using var session = FfmpegProcess.BuildSession(input);
+        var args = await BuildArguments(input);
 
-        Assert.NotNull(session);
+        Assert.Equal(
+            CommonPrefix + "-i https://example.com/video.mp4 -i \"/tmp/subtitle.srt\" -map 0:v:0 -map 0:a:0 -map 1:s "
+            + "-c:v copy -c:a copy -c:s srt -y \"/tmp/out.mkv\" ",
+            args);
     }
 
     [Fact]
-    public async Task BuildSession_with_proxy_creates_session()
+    public async Task BuildSession_with_proxy_sets_http_proxy_before_input()
     {
         var input = new FfmpegInput("https://example.com/video.mp4", null, "/tmp/out.mkv", "http://proxy:8888", null, false);
 
-        await using var session = FfmpegProcess.BuildSession(input);
+        var args = await BuildArguments(input);
 
-        Assert.NotNull(session);
+        Assert.Equal(
+            CommonPrefix + "-http_proxy http://proxy:8888 -i https://example.com/video.mp4 -map 0:v:0 -map 0:a:0 "
+            + "-c:v copy -c:a copy -y \"/tmp/out.mkv\" ",
+            args);
     }
 
     [Fact]
-    public async Task BuildSession_hls_with_subtitle_creates_session()
+    public async Task BuildSession_hls_with_subtitle_combines_subtitle_mapping_and_bitstream_filter()
     {
         var input = new FfmpegInput("https://example.com/stream.m3u8", "/tmp/subtitle.srt", "/tmp/out.mkv", null, "deu", true);
 
-        await using var session = FfmpegProcess.BuildSession(input);
+        var args = await BuildArguments(input);
 
-        Assert.NotNull(session);
+        Assert.Equal(
+            CommonPrefix + "-i https://example.com/stream.m3u8 -i \"/tmp/subtitle.srt\" -map 0:v:0 -map 0:a:0 -map 1:s "
+            + "-c:v copy -c:a copy -c:s srt -bsf:a aac_adtstoasc=no_validation=1 -y \"/tmp/out.mkv\" ",
+            args);
     }
 
     [Fact]
-    public async Task BuildSession_progress_observable_available()
+    public async Task BuildSession_enables_progress_reporting_on_stdout()
     {
         var input = new FfmpegInput("https://example.com/video.mp4", null, "/tmp/out.mkv", null, null, false);
 
-        await using var session = FfmpegProcess.BuildSession(input);
+        var args = await BuildArguments(input);
 
-        Assert.NotNull(session.Progress);
+        Assert.StartsWith("-progress pipe:1 ", args);
     }
 
     [Fact]

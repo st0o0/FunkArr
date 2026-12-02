@@ -202,7 +202,7 @@ public sealed class TvEvaluationStateTests
         var state = InitState(tvdbId: 83214);
         state.Apply(new QueryMediathekCompleted([MakeMediathekItem()], 1));
         state.Apply(new ScoreCompleted(Guid.Empty,
-            [new ScoredItem(0, 0.9, true, new MetadataSpec(null, null, DateTimeOffset.UtcNow))], []));
+            [new ScoredItem(0, 0.9, true, new MetadataSpec(null, null, new DateTimeOffset(2026, 1, 15, 12, 0, 0, TimeSpan.Zero)))], []));
 
         var result = state.TryGetEnrichmentRequest(out var request);
 

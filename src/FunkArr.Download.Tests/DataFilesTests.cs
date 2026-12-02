@@ -1,3 +1,4 @@
+using System.IO.Abstractions;
 using System.IO.Abstractions.TestingHelpers;
 using FunkArr.Core.Data;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -276,9 +277,31 @@ public sealed class DataFilesTests
     }
 
     [Fact]
-    public void Watch_requires_real_filesystem()
+    public async Task Watch_creates_directory_and_raises_created_for_matching_file_on_real_filesystem()
     {
-        // MockFileSystem does not support FileSystemWatcher.
-        // Watch() is tested via integration tests.
+        var ct = TestContext.Current.CancellationToken;
+        var directory = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"funkarr-watch-{Guid.NewGuid():N}");
+        var sut = new DataFiles(new FileSystem(), NullLogger<DataFiles>.Instance);
+
+        try
+        {
+            using var watcher = sut.Watch(directory, "*.json");
+            var created = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+            watcher.Created += (_, e) => created.TrySetResult(e.Name);
+
+            Assert.True(Directory.Exists(directory));
+            Assert.Equal(directory, watcher.Path);
+            Assert.Equal("*.json", watcher.Filter);
+            Assert.True(watcher.EnableRaisingEvents);
+            Assert.Equal(NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.Size, watcher.NotifyFilter);
+
+            await File.WriteAllTextAsync(System.IO.Path.Combine(directory, "ruleset.json"), "{}", ct);
+
+            Assert.Equal("ruleset.json", await created.Task.WaitAsync(TimeSpan.FromSeconds(10), ct));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
     }
 }

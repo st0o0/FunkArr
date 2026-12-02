@@ -21,10 +21,8 @@ public sealed class TestFileSystemWatcher : IFileSystemWatcher
     public event FileSystemEventHandler? Created;
     public event FileSystemEventHandler? Changed;
     public event FileSystemEventHandler? Deleted;
-#pragma warning disable CS0067
     public event RenamedEventHandler? Renamed;
     public event ErrorEventHandler? Error;
-#pragma warning restore CS0067
 
     public void SimulateCreated(string fullPath) =>
         Created?.Invoke(this, new FileSystemEventArgs(WatcherChangeTypes.Created, System.IO.Path.GetDirectoryName(fullPath)!, System.IO.Path.GetFileName(fullPath)));
@@ -34,6 +32,16 @@ public sealed class TestFileSystemWatcher : IFileSystemWatcher
 
     public void SimulateChanged(string fullPath) =>
         Changed?.Invoke(this, new FileSystemEventArgs(WatcherChangeTypes.Changed, System.IO.Path.GetDirectoryName(fullPath)!, System.IO.Path.GetFileName(fullPath)));
+
+    public void SimulateRenamed(string oldFullPath, string newFullPath) =>
+        Renamed?.Invoke(this, new RenamedEventArgs(
+            WatcherChangeTypes.Renamed,
+            System.IO.Path.GetDirectoryName(newFullPath)!,
+            System.IO.Path.GetFileName(newFullPath),
+            System.IO.Path.GetFileName(oldFullPath)));
+
+    public void SimulateError(Exception exception) =>
+        Error?.Invoke(this, new ErrorEventArgs(exception));
 
     public IWaitForChangedResult WaitForChanged(WatcherChangeTypes changeType) =>
         throw new NotSupportedException();

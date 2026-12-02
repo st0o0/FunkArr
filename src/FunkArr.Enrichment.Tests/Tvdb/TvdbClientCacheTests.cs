@@ -42,8 +42,8 @@ public sealed class TvdbClientCacheTests
         var cache = new MemoryCache(new MemoryCacheOptions());
         var client = CreateClient(handler, cache);
 
-        var first = await client.GetEpisodesAsync(83214);
-        var second = await client.GetEpisodesAsync(83214);
+        var first = await client.GetEpisodesAsync(83214, TestContext.Current.CancellationToken);
+        var second = await client.GetEpisodesAsync(83214, TestContext.Current.CancellationToken);
 
         Assert.Single(first);
         Assert.Single(second);
@@ -76,10 +76,10 @@ public sealed class TvdbClientCacheTests
         var cache = new MemoryCache(new MemoryCacheOptions());
         var client = CreateClient(handler, cache);
 
-        var first = await client.GetEpisodesAsync(83214);
+        var first = await client.GetEpisodesAsync(83214, TestContext.Current.CancellationToken);
         Assert.Single(first);
 
-        var second = await client.GetEpisodesAsync(83214);
+        var second = await client.GetEpisodesAsync(83214, TestContext.Current.CancellationToken);
         Assert.Equal(4, callCount);
     }
 
@@ -107,7 +107,7 @@ public sealed class TvdbClientCacheTests
 
         var client = CreateClient(handler);
 
-        var episodes = await client.GetEpisodesAsync(83214);
+        var episodes = await client.GetEpisodesAsync(83214, TestContext.Current.CancellationToken);
 
         Assert.Equal(2, episodes.Length);
         Assert.Equal("Ep1", episodes[0].Name);
@@ -138,7 +138,7 @@ public sealed class TvdbClientCacheTests
 
         var client = CreateClient(handler);
 
-        var episodes = await client.GetEpisodesAsync(83214);
+        var episodes = await client.GetEpisodesAsync(83214, TestContext.Current.CancellationToken);
 
         Assert.Single(episodes);
         Assert.Equal(2, authAttempts);
@@ -160,10 +160,10 @@ public sealed class TvdbClientCacheTests
         var cache = new MemoryCache(new MemoryCacheOptions());
         var client = CreateClient(handler, cache);
 
-        var first = await client.GetEpisodesAsync(83214);
+        var first = await client.GetEpisodesAsync(83214, TestContext.Current.CancellationToken);
         Assert.Empty(first);
 
-        var second = await client.GetEpisodesAsync(83214);
+        var second = await client.GetEpisodesAsync(83214, TestContext.Current.CancellationToken);
         Assert.Empty(second);
     }
 
@@ -185,10 +185,10 @@ public sealed class TvdbClientCacheTests
         var cache = new MemoryCache(new MemoryCacheOptions());
         var client = CreateClient(handler, cache);
 
-        await client.GetEpisodesAsync(83214);
+        await client.GetEpisodesAsync(83214, TestContext.Current.CancellationToken);
         var callsAfterFirst = httpCalls;
 
-        await client.GetEpisodesAsync(83214);
+        await client.GetEpisodesAsync(83214, TestContext.Current.CancellationToken);
         Assert.Equal(callsAfterFirst, httpCalls);
     }
 
@@ -210,10 +210,10 @@ public sealed class TvdbClientCacheTests
         var cache = new MemoryCache(new MemoryCacheOptions());
         var client = CreateClient(handler, cache);
 
-        var first = await client.GetEpisodesAsync(83214);
+        var first = await client.GetEpisodesAsync(83214, TestContext.Current.CancellationToken);
         Assert.Empty(first);
 
-        var second = await client.GetEpisodesAsync(83214);
+        var second = await client.GetEpisodesAsync(83214, TestContext.Current.CancellationToken);
         Assert.Empty(second);
         Assert.Equal(2, callCount);
     }

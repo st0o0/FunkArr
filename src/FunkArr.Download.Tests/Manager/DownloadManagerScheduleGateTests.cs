@@ -14,9 +14,11 @@ namespace FunkArr.Download.Tests.Manager;
 
 public sealed class DownloadManagerScheduleGateTests : TestKit
 {
+    private static readonly DateTimeOffset _nextWindow = new(2026, 1, 15, 14, 0, 0, TimeSpan.Zero);
+
     private readonly TestProbe _regionProbe;
 
-    public DownloadManagerScheduleGateTests()
+    public DownloadManagerScheduleGateTests() : base(InMemoryPersistence.Config)
     {
         _regionProbe = CreateTestProbe();
         var historyProbe = CreateTestProbe();
@@ -34,7 +36,7 @@ public sealed class DownloadManagerScheduleGateTests : TestKit
     public void ScheduleDisabled_stops_dispatching()
     {
         var manager = CreateManager(concurrentDownloads: 1);
-        var nextWindow = DateTimeOffset.UtcNow.AddHours(2);
+        var nextWindow = _nextWindow;
 
         manager.Tell(new ScheduleDisabled(nextWindow));
 
@@ -116,7 +118,7 @@ public sealed class DownloadManagerScheduleGateTests : TestKit
     public void QueryQueue_includes_pipeline_status()
     {
         var manager = CreateManager(concurrentDownloads: 3);
-        var nextWindow = DateTimeOffset.UtcNow.AddHours(2);
+        var nextWindow = _nextWindow;
 
         manager.Tell(new PauseDownloads());
         ExpectMsg<PauseDownloadsResult>(cancellationToken: TestContext.Current.CancellationToken);

@@ -16,7 +16,7 @@ public sealed class DownloadManagerScheduleDefaultTests : TestKit
 {
     private readonly TestProbe _regionProbe;
 
-    public DownloadManagerScheduleDefaultTests()
+    public DownloadManagerScheduleDefaultTests() : base(InMemoryPersistence.Config)
     {
         _regionProbe = CreateTestProbe();
         var historyProbe = CreateTestProbe();

@@ -1,5 +1,4 @@
 using Akka.Actor;
-using Akka.Configuration;
 using Akka.TestKit.Xunit;
 using FunkArr.Core.Configuration;
 using FunkArr.Download.History;
@@ -7,37 +6,21 @@ using FunkArr.Messages;
 using FunkArr.Messages.Download;
 using FunkArr.Messages.Shared;
 using FunkArr.Tests.Shared;
+using Microsoft.Extensions.Time.Testing;
 
 namespace FunkArr.Download.Tests.History;
 
 public sealed class DownloadHistoryManagerRecoveryTests : TestKit
 {
-    private static readonly Config _persistenceConfig = ConfigurationFactory.ParseString("""
-        akka.persistence {
-            journal {
-                plugin = "akka.persistence.journal.inmem"
-                inmem {
-                    class = "Akka.Persistence.Journal.MemoryJournal, Akka.Persistence"
-                    plugin-dispatcher = "akka.actor.default-dispatcher"
-                }
-            }
-            snapshot-store {
-                plugin = "akka.persistence.snapshot-store.inmem"
-                inmem {
-                    class = "Akka.Persistence.Snapshot.MemorySnapshotStore, Akka.Persistence"
-                    plugin-dispatcher = "akka.actor.default-dispatcher"
-                }
-            }
-        }
-        """);
+    private static readonly DateTimeOffset _now = new(2026, 1, 15, 12, 0, 0, TimeSpan.Zero);
 
-    public DownloadHistoryManagerRecoveryTests() : base(_persistenceConfig) { }
+    public DownloadHistoryManagerRecoveryTests() : base(InMemoryPersistence.Config) { }
 
     private IActorRef CreateManager()
     {
         return Sys.ActorOf(Props.Create(() => new DownloadHistoryManager(
             new TestOptionsMonitor<DownloadOptions>(new DownloadOptions { MaxHistoryRecords = 100 }),
-            TimeProvider.System)));
+            new FakeTimeProvider(_now))));
     }
 
     private static RecordDownload MakeRecord(Guid? id = null, DownloadStatus status = DownloadStatus.Completed,
@@ -46,7 +29,7 @@ public sealed class DownloadHistoryManagerRecoveryTests : TestKit
         var downloadId = id ?? Guid.NewGuid();
         return new RecordDownload(downloadId, new DownloadCompletion(
             "Test Title", MediaType.Show, size, status, "tv/test/test.mkv", null, seconds,
-            DateTimeOffset.UtcNow.ToUnixTimeSeconds()));
+            _now.ToUnixTimeSeconds()));
     }
 
     [Fact]

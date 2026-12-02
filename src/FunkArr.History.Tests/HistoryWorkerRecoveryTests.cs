@@ -10,6 +10,7 @@ using FunkArr.Messages.History;
 using FunkArr.Messages.Scoring;
 using FunkArr.Messages.Scoring.History;
 using FunkArr.Tests.Shared;
+using Microsoft.Extensions.Time.Testing;
 
 namespace FunkArr.History.Tests;
 
@@ -34,7 +35,7 @@ public sealed class HistoryWorkerRecoveryTests : TestKit
         }
         """);
 
-    private static readonly DateTimeOffset _now = DateTimeOffset.UtcNow;
+    private static readonly DateTimeOffset _now = new(2026, 1, 15, 12, 0, 0, TimeSpan.Zero);
 
     private readonly TestProbe _statsCollectorProbe;
     private ScoringHistoryOptions _options;
@@ -55,7 +56,7 @@ public sealed class HistoryWorkerRecoveryTests : TestKit
     private IActorRef CreateWorker(string ruleSetId = "rs-test")
     {
         var optionsMonitor = new TestOptionsMonitor<ScoringHistoryOptions>(_options);
-        return Sys.ActorOf(Props.Create(() => new HistoryWorker(ruleSetId, optionsMonitor)));
+        return Sys.ActorOf(Props.Create(() => new HistoryWorker(ruleSetId, optionsMonitor, new FakeTimeProvider(_now))));
     }
 
     private void RecordEntry(IActorRef worker, Guid? requestId = null, int candidateCount = 5,

@@ -5,7 +5,7 @@ namespace FunkArr.History.Tests;
 public sealed class StatsCollectorStateTests
 {
     private static ScoringStatsResult MakeStats(double matchRate = 0.5, int totalRuns = 10) =>
-        new(DateTimeOffset.UtcNow, matchRate, 0.3, totalRuns);
+        new(new DateTimeOffset(2026, 1, 15, 12, 0, 0, TimeSpan.Zero), matchRate, 0.3, totalRuns);
 
     [Fact]
     public void Empty_HasNoEntries()

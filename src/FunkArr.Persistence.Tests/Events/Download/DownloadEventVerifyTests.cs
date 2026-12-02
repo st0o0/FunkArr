@@ -263,7 +263,8 @@ public sealed class DownloadEventVerifyTests
         var original = new DownloadsPaused();
         var json = JsonConvert.SerializeObject(original);
         var result = JsonConvert.DeserializeObject<DownloadsPaused>(json)!;
-        Assert.NotNull(result);
+        Assert.Equal("{}", json);
+        Assert.Equal(original, result);
     }
 
     [Fact]
@@ -280,7 +281,8 @@ public sealed class DownloadEventVerifyTests
         var original = new DownloadsResumed();
         var json = JsonConvert.SerializeObject(original);
         var result = JsonConvert.DeserializeObject<DownloadsResumed>(json)!;
-        Assert.NotNull(result);
+        Assert.Equal("{}", json);
+        Assert.Equal(original, result);
     }
 
     [Fact]

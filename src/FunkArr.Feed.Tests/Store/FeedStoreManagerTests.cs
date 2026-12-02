@@ -5,19 +5,20 @@ using FunkArr.Feed.Store;
 using FunkArr.Messages;
 using FunkArr.Messages.Feed;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 
 namespace FunkArr.Feed.Tests.Store;
 
 public sealed class FeedStoreManagerTests : TestKit
 {
-    private static readonly DateTimeOffset _firstSeen = DateTimeOffset.UtcNow;
+    private static readonly DateTimeOffset _firstSeen = new(2026, 1, 15, 12, 0, 0, TimeSpan.Zero);
 
     private IActorRef CreateManager()
     {
         var options = Substitute.For<IOptionsMonitor<FeedOptions>>();
         options.CurrentValue.Returns(new FeedOptions());
-        return Sys.ActorOf(Props.Create(() => new FeedStoreManager(options, TimeProvider.System)));
+        return Sys.ActorOf(Props.Create(() => new FeedStoreManager(options, new FakeTimeProvider(_firstSeen))));
     }
 
     [Fact]

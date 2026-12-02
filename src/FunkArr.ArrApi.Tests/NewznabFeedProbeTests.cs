@@ -69,7 +69,7 @@ public sealed class NewznabFeedProbeTests : TestKit
     private async Task<(QueryFeed Query, SearchServiceResult Result)> Search(IndexerRequest req, FeedResult reply)
     {
         using var cache = new MemoryCache(new MemoryCacheOptions());
-        var rssItemBuilder = new RssItemBuilder(new NewznabAttributeBuilder());
+        var rssItemBuilder = new RssItemBuilder(new NewznabAttributeBuilder(), TimeProvider.System);
         var service = new NewznabSearchService(
             ActorRegistry.For(Sys), cache, new TestOptionsMonitor<ArrApiOptions>(new ArrApiOptions()),
             rssItemBuilder, TimeProvider.System, NullLogger<NewznabSearchService>.Instance);

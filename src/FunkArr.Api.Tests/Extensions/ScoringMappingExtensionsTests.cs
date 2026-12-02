@@ -136,7 +136,7 @@ public sealed class ScoringMappingExtensionsTests
     [Fact]
     public void RuleTrace_maps_with_filter_and_identification_traces()
     {
-        var filterNode = new MsgHistory.FilterNodeTrace("Title", "Contains", "Tagesschau", "Tagesschau 20:00", true, false, null);
+        var filterNode = new MsgHistory.FilterNodeTrace(MsgScoring.FilterField.Title, MsgScoring.FilterOp.Contains, "Tagesschau", "Tagesschau 20:00", true, false, null);
         var filterTrace = new MsgHistory.FilterGroupTrace(MsgScoring.FilterGroupOp.All, true, [filterNode]);
         var idTrace = new MsgHistory.IdentificationTrace(
             MsgScoring.IdentificationStrategy.SeasonAndEpisodeNumber, true, null);
@@ -181,8 +181,8 @@ public sealed class ScoringMappingExtensionsTests
     [Fact]
     public void FilterGroupTrace_maps_operator_and_nodes()
     {
-        var node1 = new MsgHistory.FilterNodeTrace("Channel", "Eq", "ARD", "ARD", true, false, null);
-        var node2 = new MsgHistory.FilterNodeTrace("Duration", "GreaterThan", "300", "600", true, false, null);
+        var node1 = new MsgHistory.FilterNodeTrace(MsgScoring.FilterField.Channel, MsgScoring.FilterOp.Eq, "ARD", "ARD", true, false, null);
+        var node2 = new MsgHistory.FilterNodeTrace(MsgScoring.FilterField.Duration, MsgScoring.FilterOp.GreaterThan, "300", "600", true, false, null);
         var trace = new MsgHistory.FilterGroupTrace(MsgScoring.FilterGroupOp.Any, true, [node1, node2]);
 
         var result = trace.ToApi();

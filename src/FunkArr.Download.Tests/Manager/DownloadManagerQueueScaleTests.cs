@@ -18,7 +18,7 @@ public sealed class DownloadManagerQueueScaleTests : TestKit
 {
     private readonly TestProbe _regionProbe;
 
-    public DownloadManagerQueueScaleTests()
+    public DownloadManagerQueueScaleTests() : base(InMemoryPersistence.Config)
     {
         _regionProbe = CreateTestProbe();
         var historyProbe = CreateTestProbe();

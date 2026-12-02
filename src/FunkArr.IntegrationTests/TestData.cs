@@ -45,7 +45,7 @@ internal static class TestData
             new DownloadCompletion(
                 title, MediaType.Show, size, DownloadStatus.Completed,
                 $"tv/{title}/{title}.mkv", null, downloadTimeSeconds,
-                DateTimeOffset.UtcNow.ToUnixTimeSeconds()));
+                new DateTimeOffset(2026, 1, 15, 12, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds()));
     }
 
     public static HistoryItem FailedItem(
@@ -57,7 +57,7 @@ internal static class TestData
             new DownloadCompletion(
                 title, MediaType.Show, 0, DownloadStatus.Failed,
                 null, failMessage, 0,
-                DateTimeOffset.UtcNow.ToUnixTimeSeconds()));
+                new DateTimeOffset(2026, 1, 15, 12, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds()));
     }
 
     public static MediathekItem MediathekItem(
@@ -69,7 +69,7 @@ internal static class TestData
         return new MediathekItem(
             channel, topic, title,
             "Eine spannende Episode",
-            DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+            new DateTimeOffset(2026, 1, 15, 12, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds(),
             duration, 500_000_000,
             "https://example.com/low.mp4",
             "https://example.com/video.mp4",

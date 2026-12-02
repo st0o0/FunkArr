@@ -98,8 +98,8 @@ public sealed class RuleSetManagerTests : TestKit
 
         var msg = shardProbe.ExpectMsg<RuleSetWorker.LoadRuleSet>(cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal("show-a", msg.RuleSetId);
-        Assert.NotNull(msg.CommunityPath);
-        Assert.NotNull(msg.LocalPath);
+        Assert.Equal(Path.Combine(_dataPaths.CommunityRuleSets, "show-a.json"), msg.CommunityPath);
+        Assert.Equal(Path.Combine(_dataPaths.LocalRuleSets, "show-a.json"), msg.LocalPath);
 
         Cleanup();
     }

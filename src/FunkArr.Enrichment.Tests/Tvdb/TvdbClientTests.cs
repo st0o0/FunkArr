@@ -38,7 +38,7 @@ public sealed class TvdbClientTests
         var client = CreateClient();
 
         await Assert.ThrowsAsync<InvalidOperationException>(
-            () => client.GetEpisodesAsync(83214));
+            () => client.GetEpisodesAsync(83214, TestContext.Current.CancellationToken));
     }
 
 }

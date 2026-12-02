@@ -21,7 +21,7 @@ public sealed class HarvestAccumulatorTests
     public void Add_accumulates_entries_and_counts()
     {
         var acc = new HarvestAccumulator(1000, false);
-        var entry = TestData.Entry("abc123", DateTimeOffset.UtcNow);
+        var entry = TestData.Entry("abc123", TestData.Timestamp);
 
         acc.Add(new GatedResult([entry], 5, 2, new Dictionary<RejectionReason, int>
         {
@@ -62,7 +62,7 @@ public sealed class HarvestAccumulatorTests
     public void ToSummary_completed_when_not_truncated()
     {
         var acc = new HarvestAccumulator(1000, false);
-        var entry = TestData.Entry("abc123", DateTimeOffset.UtcNow);
+        var entry = TestData.Entry("abc123", TestData.Timestamp);
         acc.Add(new GatedResult([entry], 5, 2, new Dictionary<RejectionReason, int>()));
 
         var summary = acc.ToSummary(TimeSpan.FromSeconds(3));
@@ -81,7 +81,7 @@ public sealed class HarvestAccumulatorTests
     public void ToSummary_completed_with_gap_when_truncated()
     {
         var acc = new HarvestAccumulator(1000, true);
-        var entry = TestData.Entry("abc123", DateTimeOffset.UtcNow);
+        var entry = TestData.Entry("abc123", TestData.Timestamp);
         acc.Add(new GatedResult([entry], 1, 0, new Dictionary<RejectionReason, int>()));
 
         var summary = acc.ToSummary(TimeSpan.FromSeconds(1));

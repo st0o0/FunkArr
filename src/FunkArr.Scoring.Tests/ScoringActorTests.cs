@@ -574,8 +574,8 @@ public sealed class ScoringActorTests : TestKit
         Assert.NotNull(ruleItem.FilterTrace);
         Assert.False(ruleItem.FilterTrace.Passed);
         var filterNodeItem = Assert.Single(ruleItem.FilterTrace.Nodes);
-        Assert.Equal("Channel", filterNodeItem.Field);
-        Assert.Equal("Eq", filterNodeItem.Op);
+        Assert.Equal(FilterField.Channel, filterNodeItem.Field);
+        Assert.Equal(FilterOp.Eq, filterNodeItem.Op);
         Assert.Equal("ZDF", filterNodeItem.ExpectedValue);
         Assert.Equal("ARD", filterNodeItem.ActualValue);
         Assert.False(filterNodeItem.Passed);

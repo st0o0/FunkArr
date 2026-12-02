@@ -99,13 +99,15 @@ public sealed class RuleSetStoreTests : IDisposable
         File.WriteAllText(Path.Combine(_tempDir, "rulesets", "local", "show-c.json"), _sampleJson);
 
         var result = _store.Scan();
+        var communityDir = Path.Combine(_tempDir, "rulesets", "community");
+        var localDir = Path.Combine(_tempDir, "rulesets", "local");
         Assert.Equal(3, result.Count);
-        Assert.NotNull(result["show-a"].CommunityPath);
+        Assert.Equal(Path.Combine(communityDir, "show-a.json"), result["show-a"].CommunityPath);
         Assert.Null(result["show-a"].LocalPath);
-        Assert.NotNull(result["show-b"].CommunityPath);
-        Assert.NotNull(result["show-b"].LocalPath);
+        Assert.Equal(Path.Combine(communityDir, "show-b.json"), result["show-b"].CommunityPath);
+        Assert.Equal(Path.Combine(localDir, "show-b.json"), result["show-b"].LocalPath);
         Assert.Null(result["show-c"].CommunityPath);
-        Assert.NotNull(result["show-c"].LocalPath);
+        Assert.Equal(Path.Combine(localDir, "show-c.json"), result["show-c"].LocalPath);
     }
 
     public void Dispose()

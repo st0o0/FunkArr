@@ -1,5 +1,4 @@
 using Akka.Actor;
-using Akka.Configuration;
 using Akka.Hosting;
 using Akka.TestKit;
 using Akka.TestKit.Xunit;
@@ -15,29 +14,10 @@ namespace FunkArr.Download.Tests.Manager;
 
 public sealed class DownloadManagerRecoveryTests : TestKit
 {
-    private static readonly Config _persistenceConfig = ConfigurationFactory.ParseString("""
-        akka.persistence {
-            journal {
-                plugin = "akka.persistence.journal.inmem"
-                inmem {
-                    class = "Akka.Persistence.Journal.MemoryJournal, Akka.Persistence"
-                    plugin-dispatcher = "akka.actor.default-dispatcher"
-                }
-            }
-            snapshot-store {
-                plugin = "akka.persistence.snapshot-store.inmem"
-                inmem {
-                    class = "Akka.Persistence.Snapshot.MemorySnapshotStore, Akka.Persistence"
-                    plugin-dispatcher = "akka.actor.default-dispatcher"
-                }
-            }
-        }
-        """);
-
     private readonly TestProbe _regionProbe;
     private readonly TestProbe _historyProbe;
 
-    public DownloadManagerRecoveryTests() : base(_persistenceConfig)
+    public DownloadManagerRecoveryTests() : base(InMemoryPersistence.Config)
     {
         _regionProbe = CreateTestProbe();
         _historyProbe = CreateTestProbe();

@@ -85,7 +85,7 @@ public sealed class SetupHealthCheckTests
     [Fact]
     public async Task Ffmpeg_check_returns_result()
     {
-        var result = await SystemApiEndpoints.CheckFfmpegAsync();
+        var result = await SystemApiEndpoints.CheckFfmpegAsync(TestContext.Current.CancellationToken);
 
         Assert.True(result.Status is CheckStatus.Ok or CheckStatus.Warn);
     }

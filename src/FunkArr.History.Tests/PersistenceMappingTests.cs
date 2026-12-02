@@ -131,13 +131,13 @@ public sealed class PersistenceMappingTests
     [Fact]
     public void FilterNodeTrace_DirectRoundtrip()
     {
-        var original = new FilterNodeTrace("title", "contains", "Tatort", "Tatort: Sturm", true, false, null);
+        var original = new FilterNodeTrace(FilterField.Title, FilterOp.Contains, "Tatort", "Tatort: Sturm", true, false, null);
 
         var persisted = original.ToPersistence();
         var restored = persisted.ToDomain();
 
-        Assert.Equal("title", restored.Field);
-        Assert.Equal("contains", restored.Op);
+        Assert.Equal(FilterField.Title, restored.Field);
+        Assert.Equal(FilterOp.Contains, restored.Op);
         Assert.Equal("Tatort", restored.ExpectedValue);
         Assert.Equal("Tatort: Sturm", restored.ActualValue);
         Assert.True(restored.Passed);
@@ -149,7 +149,7 @@ public sealed class PersistenceMappingTests
     public void FilterGroupTrace_DirectRoundtrip_NestedGroup()
     {
         var innerGroup = new FilterGroupTrace(FilterGroupOp.Any, true,
-            [new FilterNodeTrace("topic", "contains", "Krimi", "Krimi", true, false, null)]);
+            [new FilterNodeTrace(FilterField.Topic, FilterOp.Contains, "Krimi", "Krimi", true, false, null)]);
         var outerNode = new FilterNodeTrace(null, null, null, null, true, false, innerGroup);
         var original = new FilterGroupTrace(FilterGroupOp.All, true, [outerNode]);
 
@@ -345,7 +345,7 @@ public sealed class PersistenceMappingTests
     public void ItemTrace_Roundtrip_WithAllFields()
     {
         var candidate = new ScoreCandidate("Title", "Topic", "ARD", 3600, 720, "Description", _baseTime.ToUnixTimeSeconds());
-        var filterNode = new FilterNodeTrace("title", "contains", "test", "Test Title", true, false, null);
+        var filterNode = new FilterNodeTrace(FilterField.Title, FilterOp.Contains, "test", "Test Title", true, false, null);
         var filterGroup = new FilterGroupTrace(FilterGroupOp.All, true, [filterNode]);
         var ruleTrace = new RuleTrace("rule-1", 0, RuleOutcome.Matched,
             filterGroup,
@@ -431,9 +431,9 @@ public sealed class PersistenceMappingTests
     [Fact]
     public void FilterGroupTrace_NestedGroup_Roundtrip()
     {
-        var innerNode = new FilterNodeTrace("channel", "equals", "ARD", "ARD", true, false, null);
+        var innerNode = new FilterNodeTrace(FilterField.Channel, FilterOp.Eq, "ARD", "ARD", true, false, null);
         var innerGroup = new FilterGroupTrace(FilterGroupOp.Any, true, [innerNode]);
-        var outerNode = new FilterNodeTrace("title", "contains", "test", "no match", false, false, innerGroup);
+        var outerNode = new FilterNodeTrace(FilterField.Title, FilterOp.Contains, "test", "no match", false, false, innerGroup);
         var outerGroup = new FilterGroupTrace(FilterGroupOp.All, false, [outerNode]);
 
         var ruleTrace = new RuleTrace("rule-1", 0, RuleOutcome.FilterFailed, outerGroup, null);

@@ -25,7 +25,7 @@ public sealed class ArrSetupClientTests
         using var handler = Respond(HttpStatusCode.Created, """{"id":42,"name":"FunkArr"}""");
         var client = CreateClient(handler);
 
-        var result = await client.PostResourceAsync(_connection, "/api/v1/indexer", new { Name = "test" });
+        var result = await client.PostResourceAsync(_connection, "/api/v1/indexer", new { Name = "test" }, TestContext.Current.CancellationToken);
 
         Assert.True(result.Success);
         Assert.Equal(42, result.Id);
@@ -42,7 +42,7 @@ public sealed class ArrSetupClientTests
             """{"id":1,"name":"FunkArr","message":{"message":"Test warning","type":"warning"}}""");
         var client = CreateClient(handler);
 
-        var result = await client.PostResourceAsync(_connection, "/api/v1/indexer", new { Name = "test" });
+        var result = await client.PostResourceAsync(_connection, "/api/v1/indexer", new { Name = "test" }, TestContext.Current.CancellationToken);
 
         Assert.True(result.Success);
         Assert.Equal(1, result.Id);
@@ -58,7 +58,7 @@ public sealed class ArrSetupClientTests
             """[{"propertyName":"BaseUrl","errorMessage":"is required","isWarning":false}]""");
         var client = CreateClient(handler);
 
-        var result = await client.PostResourceAsync(_connection, "/api/v1/indexer", new { Name = "test" });
+        var result = await client.PostResourceAsync(_connection, "/api/v1/indexer", new { Name = "test" }, TestContext.Current.CancellationToken);
 
         Assert.False(result.Success);
         Assert.NotNull(result.ValidationErrors);
@@ -75,7 +75,7 @@ public sealed class ArrSetupClientTests
             """{"message":"Internal error"}""");
         var client = CreateClient(handler);
 
-        var result = await client.PostResourceAsync(_connection, "/api/v1/indexer", new { Name = "test" });
+        var result = await client.PostResourceAsync(_connection, "/api/v1/indexer", new { Name = "test" }, TestContext.Current.CancellationToken);
 
         Assert.False(result.Success);
         Assert.Equal("Internal error", result.Error);
@@ -87,7 +87,7 @@ public sealed class ArrSetupClientTests
         using var handler = new StubHandler(() => throw new TaskCanceledException("Request timed out"));
         var client = CreateClient(handler);
 
-        var result = await client.PostResourceAsync(_connection, "/api/v1/indexer", new { Name = "test" });
+        var result = await client.PostResourceAsync(_connection, "/api/v1/indexer", new { Name = "test" }, TestContext.Current.CancellationToken);
 
         Assert.False(result.Success);
         Assert.NotNull(result.Error);
@@ -101,7 +101,7 @@ public sealed class ArrSetupClientTests
         using var handler = new StubHandler(() => new HttpResponseMessage(HttpStatusCode.OK));
         var client = CreateClient(handler);
 
-        var result = await client.PostResourceAsync(connection, "/api/v1/indexer", new { Name = "test" });
+        var result = await client.PostResourceAsync(connection, "/api/v1/indexer", new { Name = "test" }, TestContext.Current.CancellationToken);
 
         Assert.False(result.Success);
         Assert.NotNull(result.Error);
@@ -114,7 +114,7 @@ public sealed class ArrSetupClientTests
         using var handler = new StubHandler(() => throw new HttpRequestException("No connection could be made"));
         var client = CreateClient(handler);
 
-        var result = await client.PostResourceAsync(_connection, "/api/v1/indexer", new { Name = "test" });
+        var result = await client.PostResourceAsync(_connection, "/api/v1/indexer", new { Name = "test" }, TestContext.Current.CancellationToken);
 
         Assert.False(result.Success);
         Assert.NotNull(result.Error);
@@ -138,7 +138,7 @@ public sealed class ArrSetupClientTests
         var client = CreateClient(handler);
         var connection = new ArrConnection(baseUrl, "test-key");
 
-        await client.PostResourceAsync(connection, apiPath, new { Name = "test" });
+        await client.PostResourceAsync(connection, apiPath, new { Name = "test" }, TestContext.Current.CancellationToken);
 
         Assert.NotNull(capturedUri);
         Assert.Equal(expectedUrl, capturedUri.ToString());

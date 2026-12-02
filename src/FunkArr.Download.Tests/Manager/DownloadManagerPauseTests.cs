@@ -16,7 +16,7 @@ public sealed class DownloadManagerPauseTests : TestKit
 {
     private readonly TestProbe _regionProbe;
 
-    public DownloadManagerPauseTests()
+    public DownloadManagerPauseTests() : base(InMemoryPersistence.Config)
     {
         _regionProbe = CreateTestProbe();
         var historyProbe = CreateTestProbe();

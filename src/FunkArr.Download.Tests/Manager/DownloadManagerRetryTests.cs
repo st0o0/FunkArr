@@ -17,7 +17,7 @@ public sealed class DownloadManagerRetryTests : TestKit
     private readonly TestProbe _regionProbe;
     private readonly TestProbe _historyProbe;
 
-    public DownloadManagerRetryTests()
+    public DownloadManagerRetryTests() : base(InMemoryPersistence.Config)
     {
         _regionProbe = CreateTestProbe();
         _historyProbe = CreateTestProbe();

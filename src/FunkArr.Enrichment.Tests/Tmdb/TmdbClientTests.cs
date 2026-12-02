@@ -38,7 +38,7 @@ public sealed class TmdbClientTests
         var client = CreateClient();
 
         await Assert.ThrowsAsync<InvalidOperationException>(
-            () => client.GetMovieDataAsync(550));
+            () => client.GetMovieDataAsync(550, TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public sealed class TmdbClientTests
         var client = CreateClient();
 
         await Assert.ThrowsAsync<InvalidOperationException>(
-            () => client.FindByImdbIdAsync("tt0137523"));
+            () => client.FindByImdbIdAsync("tt0137523", TestContext.Current.CancellationToken));
     }
 
 }

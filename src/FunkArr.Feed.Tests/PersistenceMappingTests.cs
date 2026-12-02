@@ -55,10 +55,10 @@ public sealed class PersistenceMappingTests
     public void FeedEntry_roundtrip()
     {
         var original = new FeedEntry(
-            "stable-123", DateTimeOffset.UtcNow, MediaType.Show,
+            "stable-123", TestData.Timestamp, MediaType.Show,
             "Tatort: Sturm", "ARD", "Tatort",
             "https://example.com/video.mp4", 5400, 1073741824, 720,
-            DateTimeOffset.UtcNow.AddDays(-1), 0.95, "https://example.com/sub.vtt",
+            TestData.Timestamp.AddDays(-1), 0.95, "https://example.com/sub.vtt",
             new ExternalIds(83214, "tt1234567", 12345), "2024", "5");
 
         var persisted = original.ToPersistence();
@@ -87,7 +87,7 @@ public sealed class PersistenceMappingTests
     public void FeedEntry_null_optional_fields_roundtrip()
     {
         var original = new FeedEntry(
-            "stable-456", DateTimeOffset.UtcNow, MediaType.Movie,
+            "stable-456", TestData.Timestamp, MediaType.Movie,
             "Film", "ZDF", "Spielfilm",
             "https://example.com/movie.mp4", 7200, 2_000_000_000, 1080,
             null, 0.5, null, new ExternalIds(null, null, null), null, null);

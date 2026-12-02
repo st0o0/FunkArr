@@ -38,7 +38,7 @@ public sealed class RuleSetListTests(FunkArrFixture fixture)
         statsProbe.ExpectMsg<QueryAllStats>(cancellationToken: TestContext.Current.CancellationToken);
         statsProbe.Reply(new AllStatsResult(
             ImmutableDictionary<string, ScoringStatsResult>.Empty.Add(
-                "tatort", new ScoringStatsResult(DateTimeOffset.UtcNow, 0.75))));
+                "tatort", new ScoringStatsResult(new DateTimeOffset(2026, 1, 15, 12, 0, 0, TimeSpan.Zero), 0.75))));
 
         var response = await task;
 

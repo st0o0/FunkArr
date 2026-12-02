@@ -9,7 +9,7 @@ namespace FunkArr.ArrApi.Tests;
 
 public sealed class NewznabSearchServiceTests
 {
-    private static readonly RssItemBuilder _rssItemBuilder = new(new NewznabAttributeBuilder());
+    private static readonly RssItemBuilder _rssItemBuilder = new(new NewznabAttributeBuilder(), TimeProvider.System);
 
     [Fact]
     public void CapLimit_returns_null_for_null()
@@ -317,6 +317,6 @@ public sealed class NewznabSearchServiceTests
                 : null);
 
     private static FunkArr.Messages.Feed.FeedEntry CreateFeedEntry(string title, string topic) =>
-        new("stable-" + title, DateTimeOffset.UtcNow, MediaType.Show, title, "ARD", topic,
+        new("stable-" + title, new DateTimeOffset(2026, 1, 15, 12, 0, 0, TimeSpan.Zero), MediaType.Show, title, "ARD", topic,
             "https://example.com/v.mp4", 5400, 1_000_000, 720, null, 0.9, null, null, null, null);
 }
