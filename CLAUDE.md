@@ -20,30 +20,11 @@ a change (proposal/design/specs/tasks) - `/opsx:apply` to implement - `/opsx:arc
 - `funkarr-test` - **Load before writing tests.** TestKit with DataPaths,
   TestDataFiles.
 
-### Akka.NET skills - when to load
+### Akka.NET conventions
 
-**Always load the relevant skill before writing Akka code.** The project skills
-above are FunkArr-specific templates; the akka-skills below provide deep pattern
-knowledge. Load both when applicable.
-
-| Task | Load these skills |
-|------|-------------------|
-| New actor (any type) | `funkarr-actor` + `akka-skills:actor-state` |
-| Actor with persistence | + `akka-skills:persistence` |
-| Sharded entity / Singleton | + `akka-skills:cluster-hosting` |
-| Actor with timers, PipeTo, DeathWatch | + `akka-skills:advanced-patterns` |
-| Become/Unbecome state machine | + `akka-skills:become-state-machines` |
-| Akka.Streams pipeline | + `akka-skills:streams` |
-| Supervision strategy | + `akka-skills:supervision` |
-| Actor pools / routing | + `akka-skills:actor-pools` |
-| New message / command / query | `funkarr-message` + `akka-skills:messages` |
-| Persistence DTOs / events | `funkarr-message` + `akka-skills:persistence` |
-| Persistence infrastructure setup | `akka-skills:persistence-setup` |
-| Actor tests | `funkarr-test` + `akka-skills:testing` |
-| Terp setup containers (ISetup<T>) | `akka-skills:setup-container` |
-| Logging in actors | `akka-skills:logging` |
-| API endpoints | `funkarr-endpoint` |
-| Solution structure questions | `akka-skills:project-structure` |
+The Anvil pages for actor design, state, messaging, persistence, streams, supervision and cluster are binding
+(see AGENTS.md, Where to look). If the `anvil` Claude Code plugin is installed it hands the page over on the first edit per topic; otherwise read it yourself.
+The project skills above are the FunkArr-specific templates on top of that.
 
 ### Plugin skills
 
