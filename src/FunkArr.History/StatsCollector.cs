@@ -34,7 +34,7 @@ public sealed class StatsCollector : ReceiveActor
         Source.From(result.Entries)
             .Select(e => new QueryScoringStats(e.RuleSetId))
             .Ask<ScoringStatsQueryResult>(Context.GetActor<IHistoryRegion>(), _backfillTimeout, 4)
-            .ResumeOnError()
+            .ResumeOnError(_log)
             .RunWith(Sink.Seq<ScoringStatsQueryResult>(), _materializer)
             .PipeTo(Self,
                 success: items => new BackfillComplete(items),

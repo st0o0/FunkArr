@@ -12,14 +12,14 @@ internal sealed record ItemGroup(
     ExternalIds Ids,
     MediathekItem[] Items)
 {
-    public async Task<ScoredGroup> EvaluateAsync(IActorRef eval, TimeSpan timeout)
+    public async Task<ScoredGroup> EvaluateAsync(IActorRef eval, TimeSpan timeout, CancellationToken ct = default)
     {
         if (MediaType == MediaType.Movie)
         {
             var response = await eval.Ask<EvaluateMoviesResponse>(
                 new EvaluateMovies(Guid.NewGuid(), SearchSource.Feed,
                     Items, Ids.ImdbId, Ids.TmdbId),
-                timeout);
+                timeout, ct);
 
             return response switch
             {
@@ -33,7 +33,7 @@ internal sealed record ItemGroup(
             var response = await eval.Ask<EvaluateSeriesResponse>(
                 new EvaluateSeries(Guid.NewGuid(), SearchSource.Feed,
                     Items, Ids.TvdbId, Ids.ImdbId),
-                timeout);
+                timeout, ct);
 
             return response switch
             {

@@ -45,7 +45,7 @@ public sealed class MediathekViewWebManager : ReceiveActor
                     return new StreamFailure(ex, tuple.RequestId);
                 }
             })
-            .ResumeOnError()
+            .ResumeOnError(_log)
             .To(Sink.ActorRef<StreamResponse>(Self, StreamComplete.Instance, ex => new StreamFailure(ex, Guid.Empty)))
             .Run(materializer);
 

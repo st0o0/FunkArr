@@ -16,14 +16,16 @@ public sealed class HistoryWorker : ReceivePersistentActor
     private readonly ILoggingAdapter _log = Context.GetLogger();
     private readonly IActorRef _statsCollector = Context.GetActor<IStatsCollector>();
     private readonly IOptionsMonitor<ScoringHistoryOptions> _optionsMonitor;
+    private readonly TimeProvider _timeProvider;
     private HistoryState _state = HistoryState.Empty;
 
     public override string PersistenceId => $"history-{field}";
 
-    public HistoryWorker(string nttId, IOptionsMonitor<ScoringHistoryOptions> optionsMonitor)
+    public HistoryWorker(string nttId, IOptionsMonitor<ScoringHistoryOptions> optionsMonitor, TimeProvider timeProvider)
     {
         PersistenceId = nttId;
         _optionsMonitor = optionsMonitor;
+        _timeProvider = timeProvider;
 
         Recover<SnapshotOffer>(offer =>
         {
@@ -46,7 +48,7 @@ public sealed class HistoryWorker : ReceivePersistentActor
                 var opts = _optionsMonitor.CurrentValue;
                 _state.Apply(evt);
                 var beforeCount = _state.Snapshots.Count;
-                _state.Trim(opts.MaxSnapshots, opts.MaxAgeDays);
+                _state.Trim(opts.MaxSnapshots, opts.MaxAgeDays, _timeProvider.GetUtcNow());
                 var trimCount = beforeCount - _state.Snapshots.Count;
 
                 if (trimCount > 0)
@@ -95,6 +97,6 @@ public sealed class HistoryWorker : ReceivePersistentActor
     protected override void OnReplaySuccess()
     {
         var opts = _optionsMonitor.CurrentValue;
-        _state.Trim(opts.MaxSnapshots, opts.MaxAgeDays);
+        _state.Trim(opts.MaxSnapshots, opts.MaxAgeDays, _timeProvider.GetUtcNow());
     }
 }

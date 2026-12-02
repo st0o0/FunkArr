@@ -48,7 +48,7 @@ internal static class ScoringMappingExtensions
         new(msg.Operator.ToApi(), msg.Passed,
         [
             .. msg.Nodes.Select(n => new FilterNodeTrace(
-                ParseFilterField(n.Field), ParseFilterOp(n.Op),
+                n.Field?.ToApi(), n.Op?.ToApi(),
                 n.ExpectedValue, n.ActualValue, n.Passed, n.Skipped,
                 n.Group?.ToApi()))
         ]);
@@ -70,10 +70,4 @@ internal static class ScoringMappingExtensions
         FilterGroupOp.Not => FilterOperator.Not,
         _ => throw new ArgumentOutOfRangeException(nameof(value), value, null)
     };
-
-    private static FilterField? ParseFilterField(string? value) =>
-        value is not null && Enum.TryParse<FilterField>(value, true, out var parsed) ? parsed : null;
-
-    private static FilterOp? ParseFilterOp(string? value) =>
-        value is not null && Enum.TryParse<FilterOp>(value, true, out var parsed) ? parsed : null;
 }

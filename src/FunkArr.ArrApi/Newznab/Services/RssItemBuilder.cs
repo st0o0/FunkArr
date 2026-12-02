@@ -6,7 +6,7 @@ using FunkArr.Messages.Shared;
 
 namespace FunkArr.ArrApi.Newznab.Services;
 
-public sealed class RssItemBuilder(NewznabAttributeBuilder attributeBuilder)
+public sealed class RssItemBuilder(NewznabAttributeBuilder attributeBuilder, TimeProvider timeProvider)
 {
     public Rss ToRss(
         SearchResultItem[] items, int total, int offset,
@@ -55,7 +55,7 @@ public sealed class RssItemBuilder(NewznabAttributeBuilder attributeBuilder)
             Title = item.Title,
             Guid = new ItemGuid { Value = guid ?? nzbId, IsPermaLink = false },
             Link = getNzbUrl,
-            PubDate = (pubDate ?? item.AiredAt ?? DateTimeOffset.UtcNow).ToString("R"),
+            PubDate = (pubDate ?? item.AiredAt ?? timeProvider.GetUtcNow()).ToString("R"),
             Category = category.DisplayName(item.Quality),
             Description = $"{item.Channel} - {item.Topic}",
             Enclosure = new Enclosure { Url = getNzbUrl, Length = item.Size },

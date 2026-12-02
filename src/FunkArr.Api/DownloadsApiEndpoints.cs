@@ -46,15 +46,14 @@ public static class DownloadsApiEndpoints
         .ProducesProblem(502)
         .ProducesProblem(504);
 
-        group.MapGet("/queue/stream", async (HttpContext ctx, IActorRegistry registry, ILoggerFactory loggerFactory) =>
+        group.MapGet("/queue/stream", async (HttpContext ctx, IActorRegistry registry, ILoggerFactory loggerFactory, CancellationToken ct) =>
         {
             var logger = loggerFactory.CreateLogger("FunkArr.Api.DownloadsApi");
             ctx.Response.ContentType = "text/event-stream";
             ctx.Response.Headers.CacheControl = "no-cache";
             ctx.Response.Headers.Connection = "keep-alive";
 
-            var manager = await registry.GetAsync<IDownloadManager>();
-            var ct = ctx.RequestAborted;
+            var manager = await registry.GetAsync<IDownloadManager>(ct);
 
             while (!ct.IsCancellationRequested)
             {

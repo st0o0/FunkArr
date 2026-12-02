@@ -43,10 +43,10 @@ public static class RuleSetApiEndpoints
 
             await Task.WhenAll(resolverTask, summaryTask, statsTask);
 
-            var entries = resolverTask.Result;
-            var summaries = summaryTask.Result;
+            var entries = await resolverTask;
+            var summaries = await summaryTask;
             var summaryMap = summaries.Entries.ToDictionary(s => s.RuleSetId);
-            var allStats = statsTask.Result.Entries;
+            var allStats = (await statsTask).Entries;
 
             var result = entries.Entries.Select(e =>
             {

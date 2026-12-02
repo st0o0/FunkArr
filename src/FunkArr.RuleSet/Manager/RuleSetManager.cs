@@ -24,6 +24,12 @@ public sealed class RuleSetManager : ReceiveActor, IWithTimers
 
     private sealed record FlushChanges;
 
+    private sealed record StatsLoaded(
+        Dictionary<string, WorkerSummary> Summaries,
+        IImmutableList<ScoringStatsQueryResult> Stats);
+
+    private sealed record StatsLoadFailed(Dictionary<string, WorkerSummary> Summaries, Exception Cause);
+
     private static readonly TimeSpan _defaultDebounceWindow = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan _statsTimeout = TimeSpan.FromSeconds(3);
 
@@ -56,6 +62,8 @@ public sealed class RuleSetManager : ReceiveActor, IWithTimers
         Receive<WorkerReady>(HandleWorkerReady);
         Receive<WorkerRemoved>(HandleWorkerRemoved);
         Receive<QueryRuleSetListWithStats>(_ => HandleQueryListWithStats());
+        Receive<StatsLoaded>(msg => Sender.Tell(BuildListWithStatsResult(msg.Summaries, msg.Stats)));
+        Receive<StatsLoadFailed>(HandleStatsLoadFailed);
     }
 
     protected override void PreStart()
@@ -244,11 +252,17 @@ public sealed class RuleSetManager : ReceiveActor, IWithTimers
         Source.From(summaries.Keys)
             .Select(id => new QueryScoringStats(id))
             .Ask<ScoringStatsQueryResult>(historyRegion, _statsTimeout, 4)
-            .ResumeOnError()
+            .ResumeOnError(_log)
             .RunWith(Sink.Seq<ScoringStatsQueryResult>(), _materializer)
-            .PipeTo(Sender, Self,
-                success: items => BuildListWithStatsResult(summaries, items),
-                failure: _ => BuildListWithStatsResult(summaries, []));
+            .PipeTo(Self, Sender,
+                success: items => new StatsLoaded(summaries, items),
+                failure: ex => new StatsLoadFailed(summaries, ex));
+    }
+
+    private void HandleStatsLoadFailed(StatsLoadFailed msg)
+    {
+        _log.Warning(msg.Cause, "Loading scoring stats for the ruleset list failed, replying without stats");
+        Sender.Tell(BuildListWithStatsResult(msg.Summaries, []));
     }
 
     private static RuleSetListWithStatsResult BuildListWithStatsResult(

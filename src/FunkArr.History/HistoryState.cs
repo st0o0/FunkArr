@@ -74,9 +74,9 @@ public sealed class HistoryState
         Stats = ComputeStats(Snapshots);
     }
 
-    public void Trim(int maxSnapshots, int maxAgeDays)
+    public void Trim(int maxSnapshots, int maxAgeDays, DateTimeOffset now)
     {
-        var cutoff = DateTimeOffset.UtcNow.AddDays(-maxAgeDays);
+        var cutoff = now.AddDays(-maxAgeDays);
         var trimmed = Snapshots.Where(s => s.Timestamp >= cutoff).ToList();
 
         if (trimmed.Count > maxSnapshots)

@@ -218,7 +218,7 @@ public static partial class ScoringEngine
     private static FilterNodeTrace CreateSkippedNodeTrace(FilterNode node) => node switch
     {
         FilterNode.ConditionNode c => new FilterNodeTrace(
-            c.Condition.Field.ToString(), c.Condition.Op.ToString(),
+            c.Condition.Field, c.Condition.Op,
             c.Condition.Value, null, false, true, null),
         _ => new FilterNodeTrace(null, null, null, null, false, true, null)
     };
@@ -232,7 +232,7 @@ public static partial class ScoringEngine
                 {
                     var (result, actualValue) = EvaluateConditionTraced(c.Condition, candidate);
                     return new NodeEvaluation(result, new FilterNodeTrace(
-                        c.Condition.Field.ToString(), c.Condition.Op.ToString(),
+                        c.Condition.Field, c.Condition.Op,
                         c.Condition.Value, actualValue, result, false, null));
                 }
             case FilterNode.GroupNode g:

@@ -205,7 +205,7 @@ public sealed class FeedHarvestActor : ReceiveActor
         return (cursor, listTimestamp, false);
     }
 
-    private static (MediathekItem[] Items, bool ReachedEnd) FilterPage(
+    private (MediathekItem[] Items, bool ReachedEnd) FilterPage(
         QueryMediathekResponse response, Resolved ctx)
     {
         if (response is not QueryMediathekCompleted completed)
@@ -219,7 +219,7 @@ public sealed class FeedHarvestActor : ReceiveActor
             throw new InvalidOperationException($"Mediathek page fetch failed: {reason}");
         }
 
-        var leadLimit = (DateTimeOffset.UtcNow + _maxLead).ToUnixTimeSeconds();
+        var leadLimit = (_timeProvider.GetUtcNow() + _maxLead).ToUnixTimeSeconds();
         var items = new List<MediathekItem>(completed.Items.Length);
         var reachedEnd = completed.Items.Length < ctx.PageSize;
 

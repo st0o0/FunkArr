@@ -21,7 +21,7 @@ public sealed class TvdbClient(HttpClient httpClient, IOptionsMonitor<TvdbOption
 
     public bool IsConfigured => !string.IsNullOrEmpty(options.CurrentValue.ApiKey);
 
-    public async Task<TvdbEpisode[]> GetEpisodesAsync(int seriesId)
+    public async Task<TvdbEpisode[]> GetEpisodesAsync(int seriesId, CancellationToken ct)
     {
         var cacheKey = $"tvdb:episodes:{seriesId}";
         if (cache.TryGetValue(cacheKey, out TvdbEpisode[]? cached) && cached is not null)
@@ -34,7 +34,7 @@ public sealed class TvdbClient(HttpClient httpClient, IOptionsMonitor<TvdbOption
         log.LogDebug("TVDB cache miss for series {SeriesId}, fetching", seriesId);
         Telemetry.Requests.Up(_apiTag, new KeyValuePair<string, object?>("status", "miss"));
         var sw = Stopwatch.StartNew();
-        var (episodes, isComplete) = await FetchEpisodesAsync(seriesId);
+        var (episodes, isComplete) = await FetchEpisodesAsync(seriesId, ct);
         Telemetry.Duration.Record(sw.Elapsed.TotalSeconds, _apiTag);
 
         if (isComplete)
@@ -53,9 +53,9 @@ public sealed class TvdbClient(HttpClient httpClient, IOptionsMonitor<TvdbOption
         return episodes;
     }
 
-    private async Task<(TvdbEpisode[] Episodes, bool IsComplete)> FetchEpisodesAsync(int seriesId)
+    private async Task<(TvdbEpisode[] Episodes, bool IsComplete)> FetchEpisodesAsync(int seriesId, CancellationToken ct)
     {
-        await EnsureAuthenticated();
+        await EnsureAuthenticated(ct);
 
         var episodes = new List<TvdbEpisode>();
         var isComplete = true;
@@ -68,15 +68,15 @@ public sealed class TvdbClient(HttpClient httpClient, IOptionsMonitor<TvdbOption
                 "page",
                 page.ToString(CultureInfo.InvariantCulture));
 
-            var response = await SendAuthenticated(url);
+            var response = await SendAuthenticated(url, ct);
             if (!response.IsSuccessStatusCode)
             {
                 if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
                 {
                     log.LogWarning("TVDB token expired for series {SeriesId}, re-authenticating", seriesId);
                     _token = null;
-                    await EnsureAuthenticated();
-                    response = await SendAuthenticated(url);
+                    await EnsureAuthenticated(ct);
+                    response = await SendAuthenticated(url, ct);
                     if (!response.IsSuccessStatusCode)
                     {
                         log.LogWarning("TVDB request failed after re-auth: {StatusCode} for {Url}", (int)response.StatusCode, url);
@@ -92,7 +92,7 @@ public sealed class TvdbClient(HttpClient httpClient, IOptionsMonitor<TvdbOption
                 }
             }
 
-            var result = await response.Content.ReadFromJsonAsync<TvdbSeriesEpisodesResponse>(JsonDefaults.ExternalApi);
+            var result = await response.Content.ReadFromJsonAsync<TvdbSeriesEpisodesResponse>(JsonDefaults.ExternalApi, ct);
             if (result?.Data?.Episodes is null)
             {
                 isComplete = false;
@@ -112,7 +112,7 @@ public sealed class TvdbClient(HttpClient httpClient, IOptionsMonitor<TvdbOption
         return ([.. episodes], isComplete);
     }
 
-    private async Task EnsureAuthenticated()
+    private async Task EnsureAuthenticated(CancellationToken ct)
     {
         if (_token is not null)
         {
@@ -126,21 +126,21 @@ public sealed class TvdbClient(HttpClient httpClient, IOptionsMonitor<TvdbOption
         }
 
         var loginBody = new { apikey = apiKey, pin = "" };
-        var loginResponse = await httpClient.PostAsJsonAsync("login", loginBody, JsonDefaults.ExternalApi);
+        var loginResponse = await httpClient.PostAsJsonAsync("login", loginBody, JsonDefaults.ExternalApi, ct);
         loginResponse.EnsureSuccessStatusCode();
 
-        var loginResult = await loginResponse.Content.ReadFromJsonAsync<TvdbLoginResponse>(JsonDefaults.ExternalApi);
+        var loginResult = await loginResponse.Content.ReadFromJsonAsync<TvdbLoginResponse>(JsonDefaults.ExternalApi, ct);
         _token = loginResult?.Data?.Token
             ?? throw new InvalidOperationException("TVDB login did not return a token");
 
         log.LogDebug("TVDB authentication successful");
     }
 
-    private async Task<HttpResponseMessage> SendAuthenticated(string url)
+    private async Task<HttpResponseMessage> SendAuthenticated(string url, CancellationToken ct)
     {
         var request = new HttpRequestMessage(HttpMethod.Get, url);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _token);
-        return await httpClient.SendAsync(request);
+        return await httpClient.SendAsync(request, ct);
     }
 }
 

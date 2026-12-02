@@ -1,8 +1,8 @@
 namespace FunkArr.Messages.Scoring.History;
 
 public sealed record FilterNodeTrace(
-    string? Field,
-    string? Op,
+    FilterField? Field,
+    FilterOp? Op,
     string? ExpectedValue,
     string? ActualValue,
     bool Passed,

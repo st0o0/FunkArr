@@ -9,6 +9,7 @@ internal sealed class TmdbEnrichmentActor : ReceiveActor
 {
     private readonly TmdbClient _tmdbClient;
     private readonly ILoggingAdapter _log = Context.GetLogger();
+    private readonly CancellationTokenSource _cts = new();
 
     public TmdbEnrichmentActor(TmdbClient tmdbClient)
     {
@@ -25,11 +26,11 @@ internal sealed class TmdbEnrichmentActor : ReceiveActor
 
             if (msg.TmdbId is not null)
             {
-                data = await _tmdbClient.GetMovieDataAsync(msg.TmdbId.Value);
+                data = await _tmdbClient.GetMovieDataAsync(msg.TmdbId.Value, _cts.Token);
             }
             else if (msg.ImdbId is not null)
             {
-                data = await _tmdbClient.FindByImdbIdAsync(msg.ImdbId);
+                data = await _tmdbClient.FindByImdbIdAsync(msg.ImdbId, _cts.Token);
             }
 
             if (data is null)
@@ -48,5 +49,12 @@ internal sealed class TmdbEnrichmentActor : ReceiveActor
             _log.Warning(ex, "TMDB enrichment failed");
             Sender.Tell(new EnrichMoviesFailed(ex));
         }
+    }
+
+    protected override void PostStop()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+        base.PostStop();
     }
 }

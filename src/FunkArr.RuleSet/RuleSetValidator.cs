@@ -51,6 +51,46 @@ public sealed class RuleSetValidator : IRuleSetValidator
 
     private static void ValidateSchema(JsonElement root, List<RuleSetValidationError> errors)
     {
+        errors.AddRange(EvaluateSchema(root));
+    }
+
+    /// <summary>
+    /// Applicator keywords whose error only summarizes failures of their child schemas.
+    /// </summary>
+    private static readonly HashSet<string> _applicatorKeywords = new(StringComparer.Ordinal)
+    {
+        "properties",
+        "patternProperties",
+        "additionalProperties",
+        "unevaluatedProperties",
+        "items",
+        "prefixItems",
+        "unevaluatedItems"
+    };
+
+    // A wrapper error comes from an applicator keyword and is backed by at least one failing
+    // descendant (same keyword subtree, via evaluation path) that carries its own error.
+    private static bool IsWrapperError(
+        EvaluationResults node, string keyword, IReadOnlyList<EvaluationResults> all)
+    {
+        if (!_applicatorKeywords.Contains(keyword))
+        {
+            return false;
+        }
+
+        var prefix = $"{node.EvaluationPath}/{keyword}";
+        var nested = prefix + "/";
+        return all.Any(d => !ReferenceEquals(d, node)
+                            && !d.IsValid
+                            && d.Errors is { Count: > 0 }
+                            && (d.EvaluationPath.ToString() == prefix
+                                || d.EvaluationPath.ToString().StartsWith(nested, StringComparison.Ordinal)));
+    }
+
+    internal static IReadOnlyList<RuleSetValidationError> EvaluateSchema(
+        JsonElement root,
+        Func<EvaluationResults, string, IReadOnlyList<EvaluationResults>, bool>? isWrapperError = null)
+    {
         var options = new EvaluationOptions
         {
             OutputFormat = OutputFormat.List
@@ -59,27 +99,37 @@ public sealed class RuleSetValidator : IRuleSetValidator
         var result = _schema.Evaluate(root, options);
         if (result.IsValid)
         {
-            return;
+            return [];
         }
 
+        isWrapperError ??= IsWrapperError;
         var ruleIds = ExtractRuleIds(root);
+        var details = (result.Details ?? []).ToList();
+        var filtered = new List<RuleSetValidationError>();
+        var unfiltered = new List<RuleSetValidationError>();
 
-        foreach (var detail in result.Details ?? [])
+        foreach (var detail in details)
         {
             if (detail.IsValid || detail.Errors is null || detail.Errors.Count == 0)
             {
                 continue;
             }
 
-            var instancePath = detail.InstanceLocation.ToString();
-            var friendlyPath = HumanizePath(instancePath, ruleIds);
+            var friendlyPath = HumanizePath(detail.InstanceLocation.ToString(), ruleIds);
 
             foreach (var error in detail.Errors)
             {
-                var message = HumanizeError(error.Key, error.Value);
-                errors.Add(new RuleSetValidationError(friendlyPath, message));
+                var validationError = new RuleSetValidationError(friendlyPath, HumanizeError(error.Key, error.Value));
+                unfiltered.Add(validationError);
+                if (!isWrapperError(detail, error.Key, details))
+                {
+                    filtered.Add(validationError);
+                }
             }
         }
+
+        // Never let the filter turn an invalid document into an error-free one.
+        return filtered.Count > 0 ? filtered : unfiltered;
     }
 
     private static void ValidateRegexPatterns(JsonElement root, List<RuleSetValidationError> errors)

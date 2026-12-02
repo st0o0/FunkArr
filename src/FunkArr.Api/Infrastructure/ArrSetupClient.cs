@@ -16,7 +16,7 @@ public sealed class ArrSetupClient(HttpClient httpClient, ILogger<ArrSetupClient
         PropertyNameCaseInsensitive = true
     };
 
-    public async Task<ArrResourceResponse> PostResourceAsync<T>(ArrConnection connection, string apiPath, T payload)
+    public async Task<ArrResourceResponse> PostResourceAsync<T>(ArrConnection connection, string apiPath, T payload, CancellationToken ct)
     {
         if (!Uri.TryCreate(connection.BaseUrl, UriKind.Absolute, out var baseUri) ||
             baseUri.Scheme is not ("http" or "https"))
@@ -30,8 +30,8 @@ public sealed class ArrSetupClient(HttpClient httpClient, ILogger<ArrSetupClient
             request.Headers.Add("X-Api-Key", connection.ApiKey);
             request.Content = JsonContent.Create(payload, options: _jsonOptions);
 
-            using var response = await httpClient.SendAsync(request);
-            var body = await response.Content.ReadAsStringAsync();
+            using var response = await httpClient.SendAsync(request, ct);
+            var body = await response.Content.ReadAsStringAsync(ct);
 
             if (response.IsSuccessStatusCode)
             {

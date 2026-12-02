@@ -149,7 +149,7 @@ public sealed class DownloadManager : ReceivePersistentActor
         Source.From(pageIds)
             .Select(id => new QueryWorkerStatus(id))
             .Ask<WorkerStatusResult>(_downloadRegion, _fanOutTimeout, 8)
-            .ResumeOnError()
+            .ResumeOnError(_log)
             .Select(r =>
             {
                 var priority = LookupPriority(state, r.DownloadId);

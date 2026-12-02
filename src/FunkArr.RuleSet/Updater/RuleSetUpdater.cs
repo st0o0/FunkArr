@@ -23,6 +23,7 @@ public sealed class RuleSetUpdater : ReceiveActor, IWithTimers
     private readonly DataPaths _dataPaths;
     private readonly IOptionsMonitor<RuleSetUpdaterOptions> _optionsMonitor;
     private readonly ILoggingAdapter _log = Context.GetLogger();
+    private readonly CancellationTokenSource _cts = new();
 
     public ITimerScheduler Timers { get; set; } = null!;
 
@@ -37,7 +38,7 @@ public sealed class RuleSetUpdater : ReceiveActor, IWithTimers
         _dataPaths = dataPaths;
         _optionsMonitor = optionsMonitor;
 
-        ReceiveAsync<CheckForUpdates>(_ => HandleCheckForUpdates());
+        ReceiveAsync<CheckForUpdates>(_ => HandleCheckForUpdates(_cts.Token));
     }
 
     protected override void PreStart()
@@ -51,13 +52,20 @@ public sealed class RuleSetUpdater : ReceiveActor, IWithTimers
         Self.Tell(new CheckForUpdates());
     }
 
-    private async Task HandleCheckForUpdates()
+    protected override void PostStop()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+        base.PostStop();
+    }
+
+    private async Task HandleCheckForUpdates(CancellationToken ct)
     {
         Telemetry.UpdateChecks.Up();
 
         try
         {
-            await DoCheckForUpdates();
+            await DoCheckForUpdates(ct);
         }
         catch (Exception ex)
         {
@@ -71,7 +79,7 @@ public sealed class RuleSetUpdater : ReceiveActor, IWithTimers
     private void ScheduleNext()
         => Timers.StartSingleTimer("refresh", new CheckForUpdates(), _refreshInterval);
 
-    private async Task DoCheckForUpdates()
+    private async Task DoCheckForUpdates(CancellationToken ct)
     {
         var rulesetsDir = _dataPaths.CommunityRuleSets;
         var versionFile = _dataPaths.RuleSetVersion;
@@ -80,7 +88,7 @@ public sealed class RuleSetUpdater : ReceiveActor, IWithTimers
             ? _dataFiles.ReadText(versionFile).Trim()
             : null;
 
-        var release = await FindRelease();
+        var release = await FindRelease(ct);
         if (release is null)
         {
             return;
@@ -102,7 +110,7 @@ public sealed class RuleSetUpdater : ReceiveActor, IWithTimers
             localVersion ?? "(none)", release.Value.Version);
 
         using var downloadClient = _httpClientFactory.CreateClient("GitHub");
-        var zipBytes = await downloadClient.GetByteArrayAsync(release.Value.AssetUrl);
+        var zipBytes = await downloadClient.GetByteArrayAsync(release.Value.AssetUrl, ct);
 
         var tempDir = Path.Join(_dataPaths.Temp, $"rulesets-{Guid.NewGuid():N}");
 
@@ -112,7 +120,7 @@ public sealed class RuleSetUpdater : ReceiveActor, IWithTimers
 
             using var stream = new MemoryStream(zipBytes);
             await using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
-            await archive.ExtractToDirectoryAsync(tempDir);
+            await archive.ExtractToDirectoryAsync(tempDir, ct);
 
             var extractedRulesets = Path.Join(tempDir, "rulesets");
             var sourceDir = _dataFiles.Exists(extractedRulesets) ? extractedRulesets : tempDir;
@@ -136,20 +144,20 @@ public sealed class RuleSetUpdater : ReceiveActor, IWithTimers
         }
     }
 
-    private async Task<ReleaseInfo?> FindRelease()
+    private async Task<ReleaseInfo?> FindRelease(CancellationToken ct)
     {
         var opts = _optionsMonitor.CurrentValue;
         var url = $"repos/{opts.Repository}/releases";
 
         using var client = _httpClientFactory.CreateClient("GitHub");
-        using var response = await client.GetAsync(url);
+        using var response = await client.GetAsync(url, ct);
         if (!response.IsSuccessStatusCode)
         {
             _log.Warning("GitHub API returned {StatusCode} for {Url}", (int)response.StatusCode, url);
             return null;
         }
 
-        var releases = await response.Content.ReadFromJsonAsync<GitHubRelease[]>();
+        var releases = await response.Content.ReadFromJsonAsync<GitHubRelease[]>(ct);
         if (releases is null)
         {
             return null;

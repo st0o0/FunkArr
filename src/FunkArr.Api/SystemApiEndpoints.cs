@@ -33,19 +33,20 @@ public static class SystemApiEndpoints
             DataPaths dataPaths,
             IDataFiles dataFiles,
             IHttpClientFactory httpClientFactory,
-            HttpContext ctx) =>
+            HttpContext ctx,
+            CancellationToken ct) =>
         {
             var opts = options.CurrentValue;
             var selfBaseUrl = $"{ctx.Request.Scheme}://{ctx.Request.Host}";
 
             var apiKeyCheck = CheckApiKey(opts);
-            var mediathekTask = CheckMediathekViewWebAsync(httpClientFactory);
+            var mediathekTask = CheckMediathekViewWebAsync(httpClientFactory, ct);
             var dataCheck = CheckDirectory(dataPaths.DataRoot, dataFiles);
             var completeCheck = CheckDirectory(dataPaths.Complete, dataFiles);
             var incompleteCheck = CheckDirectory(dataPaths.Incomplete, dataFiles);
-            var indexerTask = CheckSelfEndpoint(httpClientFactory, selfBaseUrl, opts, "/index/api?t=caps&apikey=");
-            var downloadApiTask = CheckSelfEndpoint(httpClientFactory, selfBaseUrl, opts, "/download/api?mode=version&apikey=");
-            var ffmpegTask = CheckFfmpegAsync();
+            var indexerTask = CheckSelfEndpoint(httpClientFactory, selfBaseUrl, opts, "/index/api?t=caps&apikey=", ct);
+            var downloadApiTask = CheckSelfEndpoint(httpClientFactory, selfBaseUrl, opts, "/download/api?mode=version&apikey=", ct);
+            var ffmpegTask = CheckFfmpegAsync(ct);
 
             await Task.WhenAll(mediathekTask, indexerTask, downloadApiTask, ffmpegTask);
 
@@ -167,9 +168,9 @@ public static class SystemApiEndpoints
             : new CheckResult(CheckStatus.Ok, Value: key, Masked: masked);
     }
 
-    private static async Task<CheckResult> CheckMediathekViewWebAsync(IHttpClientFactory factory)
+    private static async Task<CheckResult> CheckMediathekViewWebAsync(IHttpClientFactory factory, CancellationToken ct)
     {
-        var (reachable, message) = await MediathekViewWebHealthCheck.ProbeAsync(factory);
+        var (reachable, message) = await MediathekViewWebHealthCheck.ProbeAsync(factory, ct);
         return reachable ? CheckResult.Ok() : CheckResult.Fail(message!);
     }
 
@@ -182,7 +183,7 @@ public static class SystemApiEndpoints
     }
 
     private static async Task<CheckResult> CheckSelfEndpoint(
-        IHttpClientFactory factory, string selfBaseUrl, FunkArrOptions options, string pathWithParam)
+        IHttpClientFactory factory, string selfBaseUrl, FunkArrOptions options, string pathWithParam, CancellationToken ct)
     {
         try
         {
@@ -190,7 +191,7 @@ public static class SystemApiEndpoints
             client.BaseAddress = new Uri(selfBaseUrl);
             client.Timeout = _httpTimeout;
             var url = $"{pathWithParam}{Uri.EscapeDataString(options.ApiKey)}";
-            using var response = await client.GetAsync(url);
+            using var response = await client.GetAsync(url, ct);
 
             return response.IsSuccessStatusCode
                 ? CheckResult.Ok()
@@ -207,9 +208,9 @@ public static class SystemApiEndpoints
             ? CheckResult.Warn(hint)
             : CheckResult.Ok();
 
-    internal static async Task<CheckResult> CheckFfmpegAsync()
+    internal static async Task<CheckResult> CheckFfmpegAsync(CancellationToken ct)
     {
-        var (available, version) = await FfmpegHealthCheck.ProbeAsync();
+        var (available, version) = await FfmpegHealthCheck.ProbeAsync(ct);
         return available
             ? new CheckResult(CheckStatus.Ok, Version: version)
             : CheckResult.Warn("FFmpeg not found on PATH, needed for downloads");

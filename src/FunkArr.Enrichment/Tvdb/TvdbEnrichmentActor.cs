@@ -9,6 +9,7 @@ internal sealed class TvdbEnrichmentActor : ReceiveActor
 {
     private readonly TvdbClient _tvdbClient;
     private readonly ILoggingAdapter _log = Context.GetLogger();
+    private readonly CancellationTokenSource _cts = new();
 
     public TvdbEnrichmentActor(TvdbClient tvdbClient)
     {
@@ -21,7 +22,7 @@ internal sealed class TvdbEnrichmentActor : ReceiveActor
     {
         try
         {
-            var episodes = await _tvdbClient.GetEpisodesAsync(msg.TvdbId);
+            var episodes = await _tvdbClient.GetEpisodesAsync(msg.TvdbId, _cts.Token);
 
             var filtered = msg.Season is not null
                 ? [.. episodes.Where(e => e.SeasonNumber == msg.Season.Value)]
@@ -51,5 +52,12 @@ internal sealed class TvdbEnrichmentActor : ReceiveActor
             _log.Warning(ex, "TVDB enrichment failed for series {TvdbId}", msg.TvdbId);
             Sender.Tell(new EnrichEpisodesFailed(ex));
         }
+    }
+
+    protected override void PostStop()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+        base.PostStop();
     }
 }

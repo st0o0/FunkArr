@@ -90,12 +90,69 @@ internal static class PersistenceMapping
         new(trace.Operator.ToDomain(), trace.Passed, [.. trace.Nodes.Select(n => n.ToDomain())]);
 
     public static PersistedFilterNodeTrace ToPersistence(this FilterNodeTrace trace) =>
-        new(trace.Field, trace.Op, trace.ExpectedValue, trace.ActualValue,
+        new(trace.Field.ToPersistedName(), trace.Op.ToPersistedName(), trace.ExpectedValue, trace.ActualValue,
             trace.Passed, trace.Skipped, trace.Group?.ToPersistence());
 
     public static FilterNodeTrace ToDomain(this PersistedFilterNodeTrace trace) =>
-        new(trace.Field, trace.Op, trace.ExpectedValue, trace.ActualValue,
+        new(trace.Field.ToFilterField(), trace.Op.ToFilterOp(), trace.ExpectedValue, trace.ActualValue,
             trace.Passed, trace.Skipped, trace.Group?.ToDomain());
+
+    // Stored format: the enum member names (the former Enum.ToString() output). Read case-insensitively, as the
+    // API did before the message carried enums; unknown names read as null.
+    internal static string? ToPersistedName(this FilterField? field) => field switch
+    {
+        null => null,
+        FilterField.Unknown => "Unknown",
+        FilterField.Title => "Title",
+        FilterField.Topic => "Topic",
+        FilterField.Channel => "Channel",
+        FilterField.Description => "Description",
+        FilterField.Duration => "Duration",
+        FilterField.Timestamp => "Timestamp",
+        _ => throw new ArgumentOutOfRangeException(nameof(field), field, null)
+    };
+
+    internal static string? ToPersistedName(this FilterOp? op) => op switch
+    {
+        null => null,
+        FilterOp.Unknown => "Unknown",
+        FilterOp.Eq => "Eq",
+        FilterOp.Contains => "Contains",
+        FilterOp.NotContains => "NotContains",
+        FilterOp.GreaterThan => "GreaterThan",
+        FilterOp.LessThan => "LessThan",
+        FilterOp.Regex => "Regex",
+        _ => throw new ArgumentOutOfRangeException(nameof(op), op, null)
+    };
+
+    internal static FilterField? ToFilterField(this string? name) => name switch
+    {
+        null => null,
+        _ when IsName(name, "Unknown") => FilterField.Unknown,
+        _ when IsName(name, "Title") => FilterField.Title,
+        _ when IsName(name, "Topic") => FilterField.Topic,
+        _ when IsName(name, "Channel") => FilterField.Channel,
+        _ when IsName(name, "Description") => FilterField.Description,
+        _ when IsName(name, "Duration") => FilterField.Duration,
+        _ when IsName(name, "Timestamp") => FilterField.Timestamp,
+        _ => null
+    };
+
+    internal static FilterOp? ToFilterOp(this string? name) => name switch
+    {
+        null => null,
+        _ when IsName(name, "Unknown") => FilterOp.Unknown,
+        _ when IsName(name, "Eq") => FilterOp.Eq,
+        _ when IsName(name, "Contains") => FilterOp.Contains,
+        _ when IsName(name, "NotContains") => FilterOp.NotContains,
+        _ when IsName(name, "GreaterThan") => FilterOp.GreaterThan,
+        _ when IsName(name, "LessThan") => FilterOp.LessThan,
+        _ when IsName(name, "Regex") => FilterOp.Regex,
+        _ => null
+    };
+
+    private static bool IsName(string value, string name) =>
+        string.Equals(value, name, StringComparison.OrdinalIgnoreCase);
 
     public static PersistedTracedIdentification ToPersistence(this TracedIdentification trace) =>
         new(trace.Season, trace.Episode, trace.Title);

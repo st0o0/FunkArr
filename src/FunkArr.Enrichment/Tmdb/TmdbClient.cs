@@ -17,7 +17,7 @@ public sealed class TmdbClient(HttpClient httpClient, IOptionsMonitor<TmdbOption
 
     public bool IsConfigured => !string.IsNullOrEmpty(options.CurrentValue.ApiKey);
 
-    public async Task<TmdbMovieData?> GetMovieDataAsync(int tmdbId)
+    public async Task<TmdbMovieData?> GetMovieDataAsync(int tmdbId, CancellationToken ct)
     {
         var cacheKey = $"tmdb:movie:{tmdbId}";
         if (cache.TryGetValue(cacheKey, out TmdbMovieData? cached))
@@ -30,28 +30,28 @@ public sealed class TmdbClient(HttpClient httpClient, IOptionsMonitor<TmdbOption
         log.LogDebug("TMDB cache miss for movie {TmdbId}, fetching", tmdbId);
         Telemetry.Requests.Up(new KeyValuePair<string, object?>("api", "tmdb"), new KeyValuePair<string, object?>("status", "miss"));
         var sw = Stopwatch.StartNew();
-        var movie = await FetchMovieAsync(tmdbId);
+        var movie = await FetchMovieAsync(tmdbId, ct);
         if (movie is null)
         {
             Telemetry.Duration.Record(sw.Elapsed.TotalSeconds, new KeyValuePair<string, object?>("api", "tmdb"));
             return null;
         }
 
-        var altTitles = await FetchAlternativeTitlesAsync(tmdbId);
+        var altTitles = await FetchAlternativeTitlesAsync(tmdbId, ct);
         Telemetry.Duration.Record(sw.Elapsed.TotalSeconds, new KeyValuePair<string, object?>("api", "tmdb"));
         var data = new TmdbMovieData(movie, altTitles);
         cache.Set(cacheKey, data, new MemoryCacheEntryOptions { AbsoluteExpirationRelativeToNow = _movieTtl, Size = 1 });
         return data;
     }
 
-    public async Task<TmdbMovieData?> FindByImdbIdAsync(string imdbId)
+    public async Task<TmdbMovieData?> FindByImdbIdAsync(string imdbId, CancellationToken ct)
     {
         var url = QueryHelpers.AddQueryString($"find/{imdbId}", new Dictionary<string, string?>
         {
             ["api_key"] = ApiKey(),
             ["external_source"] = "imdb_id"
         });
-        var result = await FetchAsync<TmdbFindResponse>(url);
+        var result = await FetchAsync<TmdbFindResponse>(url, ct);
         var movie = result?.MovieResults is { Length: > 0 } ? result.MovieResults[0] : null;
 
         if (movie is null)
@@ -65,22 +65,22 @@ public sealed class TmdbClient(HttpClient httpClient, IOptionsMonitor<TmdbOption
             return cached;
         }
 
-        var altTitles = await FetchAlternativeTitlesAsync(movie.Id);
+        var altTitles = await FetchAlternativeTitlesAsync(movie.Id, ct);
         var data = new TmdbMovieData(movie, altTitles);
         cache.Set(cacheKey, data, new MemoryCacheEntryOptions { AbsoluteExpirationRelativeToNow = _movieTtl, Size = 1 });
         return data;
     }
 
-    private async Task<TmdbMovie?> FetchMovieAsync(int tmdbId)
+    private async Task<TmdbMovie?> FetchMovieAsync(int tmdbId, CancellationToken ct)
     {
         var url = QueryHelpers.AddQueryString($"movie/{tmdbId}", "api_key", ApiKey());
-        return await FetchAsync<TmdbMovie>(url);
+        return await FetchAsync<TmdbMovie>(url, ct);
     }
 
-    private async Task<string[]> FetchAlternativeTitlesAsync(int tmdbId)
+    private async Task<string[]> FetchAlternativeTitlesAsync(int tmdbId, CancellationToken ct)
     {
         var url = QueryHelpers.AddQueryString($"movie/{tmdbId}/alternative_titles", "api_key", ApiKey());
-        var result = await FetchAsync<TmdbAlternativeTitlesResponse>(url);
+        var result = await FetchAsync<TmdbAlternativeTitlesResponse>(url, ct);
         return result?.Titles?.Select(t => t.Title).Where(t => t is not null).Cast<string>().ToArray() ?? [];
     }
 
@@ -95,9 +95,9 @@ public sealed class TmdbClient(HttpClient httpClient, IOptionsMonitor<TmdbOption
         return key;
     }
 
-    private async Task<T?> FetchAsync<T>(string url) where T : class
+    private async Task<T?> FetchAsync<T>(string url, CancellationToken ct) where T : class
     {
-        var response = await httpClient.GetAsync(url);
+        var response = await httpClient.GetAsync(url, ct);
         if (!response.IsSuccessStatusCode)
         {
             var urlPath = url.Split('?')[0];
@@ -119,7 +119,7 @@ public sealed class TmdbClient(HttpClient httpClient, IOptionsMonitor<TmdbOption
             return null;
         }
 
-        return await response.Content.ReadFromJsonAsync<T>(JsonDefaults.ExternalApi);
+        return await response.Content.ReadFromJsonAsync<T>(JsonDefaults.ExternalApi, ct);
     }
 }
 
