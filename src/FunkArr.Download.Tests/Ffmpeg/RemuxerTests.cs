@@ -52,7 +52,7 @@ public sealed class RemuxerTests
 
         Assert.Equal(
             CommonPrefix + "-i https://example.com/video.mp4 -i \"/tmp/subtitle.srt\" -map 0:v:0 -map 0:a:0 -map 1:s "
-            + "-c:v copy -c:a copy -c:s srt -y \"/tmp/out.mkv\" ",
+            + "-c:v copy -c:a copy -c:s srt -metadata:s:s:0 language=\"deu\" -disposition:s:0 0 -y \"/tmp/out.mkv\" ",
             args);
     }
 
@@ -78,7 +78,8 @@ public sealed class RemuxerTests
 
         Assert.Equal(
             CommonPrefix + "-i https://example.com/stream.m3u8 -i \"/tmp/subtitle.srt\" -map 0:v:0 -map 0:a:0 -map 1:s "
-            + "-c:v copy -c:a copy -c:s srt -bsf:a aac_adtstoasc=no_validation=1 -y \"/tmp/out.mkv\" ",
+            + "-c:v copy -c:a copy -c:s srt -bsf:a aac_adtstoasc=no_validation=1 "
+            + "-metadata:s:s:0 language=\"deu\" -disposition:s:0 0 -y \"/tmp/out.mkv\" ",
             args);
     }
 
