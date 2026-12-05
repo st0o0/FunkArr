@@ -24,7 +24,7 @@ The right pane of the builder page SHALL display a live preview panel instead of
 - **THEN** labels display German translations (e.g., "Vollständiger Test" instead of "Full Test", "Live-Vorschau" instead of "Live Preview")
 
 ### Requirement: Manual candidate input
-**This requirement is removed.** Candidates are sourced from Mediathek search results instead of manual entry.
+**This requirement is removed.** Candidates SHALL be sourced from Mediathek search results instead of manual entry.
 
 #### Scenario: No manual input form
 - **WHEN** the builder page loads

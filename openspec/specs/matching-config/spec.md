@@ -1,3 +1,8 @@
+# matching-config Specification
+
+## Purpose
+Defines the matching configuration types (enums and records) and how EnrichmentConfig is carried through RuleSet registration, resolution and merging.
+
 ## Requirements
 
 ### Requirement: FilterField enum

@@ -1,31 +1,46 @@
-# Feed Actor Topology
+# feed-actor-topology Specification
 
-Replaces the current 3-actor / pool topology with 3 actors / parent-child.
+## Purpose
 
-## Actors
+Defines the feed actor topology: it replaces the former 3-actor / pool topology with 3 actors in a parent-child hierarchy (FeedCrawlManager, its FeedHarvestActor child, and FeedStoreManager).
 
-### FeedCrawlManager (persistent singleton)
+## Requirements
+
+### Requirement: FeedCrawlManager is a persistent singleton without pipeline knowledge
+
+The FeedCrawlManager (persistent singleton) SHALL be responsible for:
 
 - Timer scheduling (IWithTimers, periodic Tick)
 - Cursor persistence (FeedCursorAdvanced, FeedRunFailed events)
 - Status queries (QueryFeedCrawlStatus)
 - Options monitoring (IOptionsMonitor<FeedOptions>)
-- Creates FeedHarvestActor as long-lived child at RecoveryCompleted
+- Creating FeedHarvestActor as long-lived child at RecoveryCompleted
 
-No Become states. No pipeline knowledge. No pool management.
+It SHALL have no Become states, no pipeline knowledge and no pool management.
 
-### FeedHarvestActor (long-lived child of Manager)
+#### Scenario: Harvest child is created once after recovery
+- **WHEN** the FeedCrawlManager reaches RecoveryCompleted
+- **THEN** it creates the FeedHarvestActor as a long-lived child
 
-- Non-persistent ReceiveActor
-- Created once at Manager's RecoveryCompleted, lives as long as the Manager
-- Resolves dependencies via `Context.GetActor<T>()` (not constructor params)
-- Single `Receive<StartHarvest>` handler builds and runs a materialized
-  Akka.Streams pipeline, result goes via `PipeTo(Sender)` to the Manager
-- No Become states, no mutable state
+### Requirement: FeedHarvestActor is a long-lived stream-running child
 
-### FeedStoreManager (persistent singleton) — unchanged
+The FeedHarvestActor (long-lived child of the Manager) SHALL be a non-persistent ReceiveActor, created once at the Manager's RecoveryCompleted and living as long as the Manager. It SHALL resolve dependencies via `Context.GetActor<T>()` (not constructor params). A single `Receive<StartHarvest>` handler SHALL build and run a materialized Akka.Streams pipeline and deliver the result via `PipeTo(Sender)` to the Manager. It SHALL have no Become states and no mutable state.
 
-## Deleted
+#### Scenario: Harvest request runs the stream
+- **WHEN** the FeedHarvestActor receives StartHarvest
+- **THEN** it builds and runs the Akka.Streams pipeline and pipes the result to the Sender (the Manager)
+
+### Requirement: FeedStoreManager is unchanged
+
+The FeedStoreManager (persistent singleton) SHALL remain unchanged by this topology.
+
+#### Scenario: Store manager stays a sibling singleton
+- **WHEN** the actor system is configured by the AkkaSetupContainer
+- **THEN** the FeedStoreManager is registered as a singleton next to the FeedCrawlManager
+
+### Requirement: Pool-based crawl actors are removed
+
+The following SHALL NOT exist in the topology:
 
 - FeedCrawlPageActor (pool routees)
 - SmallestMailboxPool router
@@ -33,7 +48,13 @@ No Become states. No pipeline knowledge. No pool management.
 - FeedCrawlPageMessages (ProcessPage, ProcessPageResponse)
 - FeedCrawlRunState
 
-## Hierarchy
+#### Scenario: No pool routees
+- **WHEN** a feed crawl runs
+- **THEN** pages are not processed by pool routee actors
+
+### Requirement: Feed actor hierarchy
+
+The actor hierarchy SHALL be:
 
 ```
 AkkaSetupContainer
@@ -41,3 +62,7 @@ AkkaSetupContainer
 │   └── FeedHarvestActor (child, created once)
 └── FeedStoreManager (singleton)
 ```
+
+#### Scenario: Hierarchy after startup
+- **WHEN** the actor system has started
+- **THEN** FeedHarvestActor is a child of FeedCrawlManager, and FeedCrawlManager and FeedStoreManager are singletons under the AkkaSetupContainer

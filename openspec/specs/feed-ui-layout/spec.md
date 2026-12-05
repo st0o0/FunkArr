@@ -1,4 +1,9 @@
-## ADDED Requirements
+# feed-ui-layout Specification
+
+## Purpose
+Defines the layout of the Feed page: stat cards, filter bar and paginated entry table.
+
+## Requirements
 
 ### Requirement: Feed page stat cards
 The /feed page SHALL display four stat cards at the top: Total Entries (all-time count), Last Crawl (delta count + relative time), Unmatched (entries without ruleset), and Status (crawl outcome + failure count). A "Crawl now" button SHALL appear in the page header.

@@ -1,4 +1,9 @@
-## ADDED Requirements
+# backoff-calculation Specification
+
+## Purpose
+Defines that actor retry delays are calculated with Terp BackoffPolicy using jitter rather than hand-rolled implementations.
+
+## Requirements
 
 ### Requirement: Backoff delays use Terp BackoffPolicy
 

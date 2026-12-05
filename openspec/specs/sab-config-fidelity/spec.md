@@ -1,4 +1,9 @@
-## ADDED Requirements
+# sab-config-fidelity Specification
+
+## Purpose
+Defines the fields of the SABnzbd get_config response and the number formatting that FunkArr emulates for client compatibility.
+
+## Requirements
 
 ### Requirement: get_config SHALL include history retention option fields
 

@@ -1,8 +1,14 @@
-# Feed Harvest Pipeline
+# feed-harvest-pipeline Specification
+
+## Purpose
 
 Defines the Akka.Streams pipeline inside FeedHarvestActor.
 
-## Stream Graph
+## Requirements
+
+### Requirement: Stream graph
+
+The pipeline inside FeedHarvestActor SHALL be the following stream graph:
 
 ```
 Source.Single(cursor)
@@ -34,7 +40,13 @@ Source.Single(cursor)
   └─ PipeTo(Sender)          HarvestCompleted | HarvestUnchanged | HarvestFailed
 ```
 
-## Ask Patterns
+#### Scenario: Full harvest run
+- **WHEN** the probe reports a newer listTimestamp
+- **THEN** the pipeline resolves, fetches, groups, evaluates, gates, aggregates and publishes, and the result is piped to the Sender
+
+### Requirement: Ask patterns per stage
+
+Each stage SHALL use the following Ask pattern:
 
 | Stage | Pattern | Rationale |
 |-------|---------|-----------|
@@ -44,40 +56,55 @@ Source.Single(cursor)
 | Evaluate | `.SelectAsyncUnordered(4, group => group.EvaluateAsync(eval, timeout))` | Genuine parallelism across independent groups |
 | Publish | `.SelectAsync(1, async acc => { if (acc.HasEntries) await Ask; return acc; })` | Conditional publish, passthrough accumulator |
 
-## Sequential Page Fetch
+#### Scenario: Publish without entries
+- **WHEN** the accumulator has no entries
+- **THEN** the publish stage passes the accumulator through without an Ask
 
-`Source.UnfoldAsync` with offset state:
+### Requirement: Sequential page fetch
+
+The page loop SHALL use `Source.UnfoldAsync` with offset state:
+
 - Start at offset 0
 - Each iteration: Ask Mediathek, filter page, decide next
 - Stop when: ReachedEnd (item timestamp <= lower bound), or MaxPages reached
 - Offset set to -1 signals termination (next iteration returns None)
-- Sequential by design — MVW Manager's internal queue (maxConcurrent=3)
-  handles HTTP parallelism
+- Sequential by design: MVW Manager's internal queue (maxConcurrent=3) handles HTTP parallelism
 
-## ConcatMany Scope
+#### Scenario: Termination signal
+- **WHEN** the offset is set to -1
+- **THEN** the next iteration returns None and the page loop ends
 
-The `ConcatMany` lambda receives `Resolved` (the probe + resolve result)
-and builds the inner source. All stages inside ConcatMany have access to
-`ctx` for:
+### Requirement: ConcatMany scope
+
+The `ConcatMany` lambda SHALL receive `Resolved` (the probe + resolve result) and build the inner source. All stages inside ConcatMany SHALL have access to `ctx` for:
+
 - Window bounds (lower, upper) used in FilterPage
 - Target map used in GroupByTopic
 - MinConfidence used in Gate
 - PageSize, MaxPages used in UnfoldAsync
 
-The inner source's Aggregate + Publish produce one HarvestAccumulator per
-run. ConcatMany emits it, Sink.FirstOrDefault captures it.
+The inner source's Aggregate + Publish SHALL produce one HarvestAccumulator per run. ConcatMany emits it, Sink.FirstOrDefault captures it.
 
-## Unchanged Handling
+#### Scenario: One accumulator per run
+- **WHEN** a harvest run finishes the inner source
+- **THEN** exactly one HarvestAccumulator is emitted and captured by Sink.FirstOrDefault
 
-When probe returns unchanged (timestamp <= cursor), the `Where(ts > 0)`
-filter drops the element. ConcatMany receives nothing. The stream completes
-empty. `Sink.FirstOrDefault` returns null. PipeTo maps null → HarvestUnchanged.
+### Requirement: Unchanged handling
 
-## Error Handling
+When the probe returns unchanged (timestamp <= cursor), the `Where(ts > 0)` filter SHALL drop the element, ConcatMany SHALL receive nothing, and the stream SHALL complete empty. `Sink.FirstOrDefault` returns null and PipeTo maps null to HarvestUnchanged.
+
+#### Scenario: Unchanged list
+- **WHEN** the probe returns a timestamp <= cursor
+- **THEN** the stream completes empty and HarvestUnchanged is sent
+
+### Requirement: Error handling
+
+Errors SHALL be handled as follows:
 
 - Ask timeout → stream failure → PipeTo failure → HarvestFailed
-- MVW query error (QueryMediathekError/Queued) → mapped to -1 in probe
-  Select → treated as unchanged, or fails the UnfoldAsync
-- Individual eval failures: EvaluateAsync can use `.Recover()` on the Ask
-  Task to return a failed-group marker instead of failing the stream
-  (to be decided during implementation)
+- MVW query error (QueryMediathekError/Queued) → mapped to -1 in probe Select → treated as unchanged, or fails the UnfoldAsync
+- Individual eval failures: EvaluateAsync can use `.Recover()` on the Ask Task to return a failed-group marker instead of failing the stream (to be decided during implementation)
+
+#### Scenario: Ask timeout
+- **WHEN** an Ask times out
+- **THEN** the stream fails and HarvestFailed is sent

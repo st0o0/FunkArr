@@ -1,10 +1,14 @@
-# Feed Crawl Lifecycle
+# feed-crawl-lifecycle Specification
 
-The FeedCrawlManager uses a thin tell-and-receive pattern with no Become states.
+## Purpose
 
-## FeedCrawlManager Lifecycle
+Defines the lifecycle and messages of the FeedCrawlManager and FeedHarvestActor, which use a thin tell-and-receive pattern with no Become states.
 
-The Manager has no Become states. It is always in one state:
+## Requirements
+
+### Requirement: FeedCrawlManager has a single state
+
+The FeedCrawlManager SHALL have no Become states and SHALL always be in one state, handling messages as follows:
 
 ```
 Receive<Tick>              → if enabled && !_harvesting: tell harvester
@@ -17,37 +21,59 @@ Receive<HarvestFailed>     → persist failure, track consecutive failures
 Receive<Snapshot/Delete*>  → standard persistence cleanup
 ```
 
-### Guard
+#### Scenario: Tick while idle
+- **WHEN** the Manager receives Tick, the feed is enabled and no harvest is running
+- **THEN** it tells the harvester to start
 
-`_harvesting` flag set to true when StartHarvest is sent, false when any
-harvest response arrives. Prevents overlapping runs.
+#### Scenario: Harvest completed
+- **WHEN** the Manager receives HarvestCompleted
+- **THEN** it persists the cursor and records telemetry
 
-### Cursor Persistence
+### Requirement: Harvest guard prevents overlapping runs
 
-- FeedCursorAdvanced on Completed/CompletedWithGap
-- FeedRunFailed on failure (with consecutive failure counter)
-- Cursor force-advance after MaxConsecutiveFailures (3)
-- Snapshot every 20 events
+The `_harvesting` flag SHALL be set to true when StartHarvest is sent and set to false when any harvest response arrives. This prevents overlapping runs.
 
-### Timer
+#### Scenario: Start requested while harvesting
+- **WHEN** the Manager receives Tick or StartFeedCrawl while `_harvesting` is true
+- **THEN** no further StartHarvest is sent
 
-- StartSingleTimer on startup (30s delay) and after each run (interval)
-- Interval from FeedOptions, updated on OptionsChanged
+#### Scenario: Response clears the guard
+- **WHEN** any harvest response arrives
+- **THEN** `_harvesting` is set to false
 
-## FeedHarvestActor Lifecycle
+### Requirement: Cursor persistence
 
-No Become states. Single handler:
+The Manager SHALL persist FeedCursorAdvanced on Completed/CompletedWithGap and FeedRunFailed on failure (with consecutive failure counter). It SHALL force-advance the cursor after MaxConsecutiveFailures (3) and SHALL snapshot every 20 events.
+
+#### Scenario: Consecutive failures reach the limit
+- **WHEN** harvests fail MaxConsecutiveFailures (3) times in a row
+- **THEN** the cursor is force-advanced
+
+### Requirement: Timer scheduling
+
+The Manager SHALL use StartSingleTimer on startup (30s delay) and after each run (interval). The interval SHALL come from FeedOptions and SHALL be updated on OptionsChanged.
+
+#### Scenario: Interval changed
+- **WHEN** OptionsChanged carries a different interval
+- **THEN** the Manager reschedules with the new interval
+
+### Requirement: FeedHarvestActor has a single handler
+
+The FeedHarvestActor SHALL have no Become states and a single handler:
 
 ```
 Receive<StartHarvest>  → build stream → PipeTo(Sender)
 ```
 
-The stream pipeline handles all phases internally. On completion, the
-materialized result is sent to the Manager via PipeTo.
+The stream pipeline SHALL handle all phases internally. On completion, the materialized result SHALL be sent to the Manager via PipeTo.
 
-## Messages
+#### Scenario: Harvest result piped to Manager
+- **WHEN** the stream completes
+- **THEN** the materialized result is sent to the Manager via PipeTo
 
-### Internal (Feed domain)
+### Requirement: Internal feed messages
+
+The Feed domain SHALL use the following internal messages:
 
 ```
 StartHarvest(long Cursor, FeedOptions Options)
@@ -58,7 +84,13 @@ abstract record HarvestResponse
 └── HarvestFailed(string Reason)
 ```
 
-### IngestSummary (replaces CrawlResult)
+#### Scenario: Harvest responses
+- **WHEN** a harvest ends
+- **THEN** the harvester answers with HarvestCompleted, HarvestUnchanged or HarvestFailed
+
+### Requirement: IngestSummary replaces CrawlResult
+
+`IngestSummary` SHALL replace CrawlResult and SHALL be defined as:
 
 ```
 IngestSummary(
@@ -67,6 +99,14 @@ IngestSummary(
     bool Truncated, TimeSpan Duration, string? Error)
 ```
 
-### CrawlOutcome enum
+#### Scenario: Completed harvest summary
+- **WHEN** HarvestCompleted is sent
+- **THEN** it carries an IngestSummary
 
-Unchanged from Messages layer: Unknown = 0, Completed = 1, CompletedWithGap = 2, Unchanged = 3, Failed = 4
+### Requirement: CrawlOutcome enum is unchanged
+
+The CrawlOutcome enum SHALL remain unchanged from the Messages layer: Unknown = 0, Completed = 1, CompletedWithGap = 2, Unchanged = 3, Failed = 4.
+
+#### Scenario: Enum values
+- **WHEN** CrawlOutcome is used
+- **THEN** its values are Unknown = 0, Completed = 1, CompletedWithGap = 2, Unchanged = 3, Failed = 4

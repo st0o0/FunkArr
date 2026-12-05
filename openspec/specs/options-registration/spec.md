@@ -1,4 +1,4 @@
-# Options Registration
+# options-registration Specification
 
 ## Purpose
 
@@ -6,7 +6,7 @@ Defines the standardized options registration pattern using
 `AddOptionsWithValidateOnStart` and `Terp.Options.ValidationFailures`
 across all setup containers.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Options registration via AddOptionsWithValidateOnStart
 

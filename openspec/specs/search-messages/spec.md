@@ -1,4 +1,9 @@
-## ADDED Requirements
+# search-messages Specification
+
+## Purpose
+Defines the message contracts of the search domain, including SearchCommand, SearchRequest, result items, Mediathek and scoring messages, and RuleSet resolution responses.
+
+## Requirements
 
 ### Requirement: Unified SearchCommand as public entry point
 

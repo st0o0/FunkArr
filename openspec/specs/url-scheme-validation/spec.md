@@ -1,4 +1,9 @@
-## ADDED Requirements
+# url-scheme-validation Specification
+
+## Purpose
+Defines the URL scheme allowlist applied to download pipeline URLs, subtitle URLs and NZB XML meta URLs.
+
+## Requirements
 
 ### Requirement: Download pipeline URLs SHALL have an allowed scheme
 

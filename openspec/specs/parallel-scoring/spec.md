@@ -1,3 +1,8 @@
+# parallel-scoring Specification
+
+## Purpose
+Defines how ScoringManager stores MatchingConfig and routes scoring to a pool of stateless ScoringActors that evaluate filters and identify episodes.
+
 ## Requirements
 
 ### Requirement: ScoringManager stores MatchingConfig

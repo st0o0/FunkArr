@@ -1,4 +1,9 @@
-## ADDED Requirements
+# adapter-parameter-binding Specification
+
+## Purpose
+Defines how the IndexerApi and DownloadApi adapters bind query parameters through FromQuery request records instead of reading them from HttpContext.
+
+## Requirements
 
 ### Requirement: IndexerApi uses FromQuery request record
 The IndexerApi endpoint SHALL bind query parameters via a `[AsParameters]` request record with `[FromQuery]` attributes instead of manual `HttpContext.Request.Query` extraction.

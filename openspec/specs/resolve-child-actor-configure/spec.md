@@ -1,4 +1,9 @@
-## ADDED Requirements
+# resolve-child-actor-configure Specification
+
+## Purpose
+Defines the ResolveChildActor extension overload that accepts a Props configuration function for DI-resolved child actors.
+
+## Requirements
 
 ### Requirement: ResolveChildActor with Props configuration
 

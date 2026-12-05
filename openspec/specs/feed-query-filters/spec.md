@@ -1,4 +1,9 @@
-## ADDED Requirements
+# feed-query-filters Specification
+
+## Purpose
+Defines pagination and the type, channel, quality and text-search filters of the Feed API.
+
+## Requirements
 
 ### Requirement: Feed API pagination with offset
 The `GET /api/feed` endpoint SHALL accept an `offset` query parameter to support pagination. The response SHALL include `filteredTotal` alongside `total` for correct pagination math.

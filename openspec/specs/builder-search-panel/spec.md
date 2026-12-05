@@ -20,7 +20,7 @@ The RuleSetBuilder right pane SHALL display a single live preview panel instead 
 
 ### Requirement: Search tab Mediathek search
 
-The manual search input, channel/topic filters, and explicit search button are replaced by topic-driven auto-fetch. The search query is derived from the Topic field in the builder form. Results are cached and displayed as a live match list instead of a selectable candidate list.
+The manual search input, channel/topic filters, and explicit search button SHALL be replaced by topic-driven auto-fetch. The search query is derived from the Topic field in the builder form. Results are cached and displayed as a live match list instead of a selectable candidate list.
 
 #### Scenario: Topic-driven fetch
 - **WHEN** the user sets Topic to "Tatort" in the identity section
@@ -32,7 +32,7 @@ The manual search input, channel/topic filters, and explicit search button are r
 
 ### Requirement: Candidate selection
 
-Candidate selection checkboxes and "Select All" toggle are removed. All fetched candidates are automatically used for matching.
+Candidate selection checkboxes and "Select All" toggle SHALL be removed. All fetched candidates SHALL be automatically used for matching.
 
 #### Scenario: All candidates used
 - **WHEN** 30 candidates are fetched

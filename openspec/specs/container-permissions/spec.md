@@ -1,3 +1,8 @@
+# container-permissions Specification
+
+## Purpose
+Defines the container runtime user identity (PUID/PGID), root mode, data directory ownership and privilege dropping.
+
 ## Requirements
 
 ### Requirement: Configurable runtime user identity

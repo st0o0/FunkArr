@@ -1,4 +1,9 @@
-## ADDED Requirements
+# match-scoring Specification
+
+## Purpose
+Defines the ScoringManager singleton scoring actor, its RuleSet state, and how it wraps the pure scoring logic of the Scoring library.
+
+## Requirements
 
 ### Requirement: ScoringManager is a singleton scoring actor
 

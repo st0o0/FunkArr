@@ -1,4 +1,9 @@
-## ADDED Requirements
+# prometheus-metrics-endpoint Specification
+
+## Purpose
+Defines the Prometheus scrape endpoint and the search, download, scoring, enrichment, external API health and runtime metrics it exposes.
+
+## Requirements
 
 ### Requirement: Prometheus scrape endpoint
 

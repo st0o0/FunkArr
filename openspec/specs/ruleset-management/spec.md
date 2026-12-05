@@ -1,3 +1,8 @@
+# ruleset-management Specification
+
+## Purpose
+Defines how RuleSetManager, RuleSetWorker, RuleSetResolver and RuleSetMerger load, merge, register and resolve rulesets and push MatchingConfig to the ScoringManager.
+
 ## Requirements
 
 ### Requirement: FunkArrOptions exposes data path only

@@ -1,4 +1,9 @@
-## ADDED Requirements
+# search-gateway Specification
+
+## Purpose
+Defines how SearchManager routes search requests by type, correlates senders and handles search failures.
+
+## Requirements
 
 ### Requirement: SearchManager routes search requests by type
 

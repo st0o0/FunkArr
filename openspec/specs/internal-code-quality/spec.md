@@ -1,4 +1,9 @@
-## ADDED Requirements
+# internal-code-quality Specification
+
+## Purpose
+Defines internal code-quality rules such as centralized JSON serializer options, regex source generation, ordinal string comparisons, shared test helpers and consistent IOptionsMonitor usage.
+
+## Requirements
 
 ### Requirement: Centralized JSON serializer options
 Duplicate `JsonSerializerOptions` instances with identical configuration SHALL be

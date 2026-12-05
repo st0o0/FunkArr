@@ -1,4 +1,9 @@
-## ADDED Requirements
+# nzb-object-model Specification
+
+## Purpose
+Defines the XmlSerializer-based NZB object model used for NZB generation and parsing, including metadata, the typed NzbPayload and its single encoding and decoding site.
+
+## Requirements
 
 ### Requirement: NZB generation uses XmlSerializer object model
 The NZB generator SHALL produce NZB XML by serializing an `[XmlRoot("nzb")]`-decorated object model through `XmlHelper.Serialize<T>()`. The generated NZB SHALL include `X-FunkArr-*` custom meta fields alongside the standard `title` meta field.
