@@ -22,5 +22,5 @@ Add the `dev-build` label to a pull request to publish a container image of it t
 The repository is set up for coding agents, but you don't need one to contribute.
 
 - `AGENTS.md` holds the compact rules, `CLAUDE.md` adds the OpenSpec workflow and which skill to load for which task.
-- `.claude/skills/` has templates for recurring work: `funkarr-actor`, `funkarr-message`, `funkarr-endpoint`, `funkarr-test`, the OpenSpec skills, and `e2e-verify`, which runs the manual E2E plan against the dev stack.
+- `.claude/skills/` has the OpenSpec skills and `e2e-verify`, which runs the manual E2E plan against the dev stack.
 - Agents follow the same OpenSpec flow as people, and their pull requests get the same review.

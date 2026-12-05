@@ -22,5 +22,5 @@ Setz das Label `dev-build` an einen Pull Request, um ein Container-Image davon n
 Das Repository ist für Coding-Agenten eingerichtet, zum Mitmachen brauchst du aber keinen.
 
 - `AGENTS.md` enthält die kompakten Regeln, `CLAUDE.md` ergänzt den OpenSpec-Ablauf und welcher Skill für welche Aufgabe geladen wird.
-- `.claude/skills/` enthält Vorlagen für wiederkehrende Arbeit: `funkarr-actor`, `funkarr-message`, `funkarr-endpoint`, `funkarr-test`, die OpenSpec-Skills und `e2e-verify`, das den manuellen E2E-Plan gegen den Dev-Stack ausführt.
+- `.claude/skills/` enthält die OpenSpec-Skills und `e2e-verify`, das den manuellen E2E-Plan gegen den Dev-Stack ausführt.
 - Agenten folgen demselben OpenSpec-Ablauf wie Menschen, und ihre Pull Requests werden genauso geprüft.

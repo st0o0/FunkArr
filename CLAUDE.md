@@ -11,20 +11,14 @@ a change (proposal/design/specs/tasks) - `/opsx:apply` to implement - `/opsx:arc
 
 ### Project skills (FunkArr-specific)
 
-- `funkarr-actor` - **Load before creating/modifying any actor.** Pathfinder
-  pattern with FunkArr namespaces, Persist/DeferAsync/SaveSnapshot pattern.
-- `funkarr-message` - **Load before creating/modifying messages or persistence
-  DTOs.** Commands, queries, events, three type worlds (Messages, Persistence, API).
-- `funkarr-endpoint` - **Load before creating/modifying API endpoints.** Minimal
-  API + actor Ask, for FunkArr.Api only.
-- `funkarr-test` - **Load before writing tests.** TestKit with DataPaths,
-  TestDataFiles.
+- `e2e-verify` - runs the manual E2E test plan against the dev stack.
+- `openspec-*` - the OpenSpec workflow behind the `/opsx:*` commands.
 
 ### Akka.NET conventions
 
 The Anvil pages for actor design, state, messaging, persistence, streams, supervision and cluster are binding
 (see AGENTS.md, Where to look). If the `anvil` Claude Code plugin is installed it hands the page over on the first edit per topic; otherwise read it yourself.
-The project skills above are the FunkArr-specific templates on top of that.
+The FunkArr-specific extensions on top of that are in AGENTS.md.
 
 ### Plugin skills
 

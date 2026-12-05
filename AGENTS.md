@@ -187,7 +187,7 @@ dotnet run --project src/FunkArr.Download.Tests/FunkArr.Download.Tests.csproj
 
 **NSubstitute** for mocking plain interfaces (e.g. `IDataFiles`, `IHttpClientFactory`)
 instead of hand-rolled stub classes. Akka actors are never mocked this way - use
-`TestProbe`/real actors (see `funkarr-test` skill). `Substitute.For<T>()` +
+`TestProbe`/real actors. `Substitute.For<T>()` +
 `sub.Member(Arg.Any<...>()).Returns(...)`; verify with `sub.Received(1).Method(...)`.
 
 **Persistent actors in tests** always run on `InMemoryPersistence.Config` (`FunkArr.Tests.Shared`): `public XTests() : base(InMemoryPersistence.Config)`. A bare `TestKit` uses Akka's default local snapshot store, which writes `snapshots/` files into the test output directory; they survive the run and are replayed by the next one (found via mutation testing: mutants wrote snapshots that broke later runs).
