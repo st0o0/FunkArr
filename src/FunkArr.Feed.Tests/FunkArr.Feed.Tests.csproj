@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\FunkArr.Feed\FunkArr.Feed.csproj" />
+    <ProjectReference Include="..\FunkArr.Tests.Shared\FunkArr.Tests.Shared.csproj" />
   </ItemGroup>
 
   <ItemGroup>

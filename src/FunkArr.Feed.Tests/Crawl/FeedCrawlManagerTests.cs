@@ -10,6 +10,7 @@ using FunkArr.Messages.Mediathek;
 using FunkArr.Messages.RuleSet;
 using FunkArr.Messages.Search;
 using FunkArr.Messages.Shared;
+using FunkArr.Tests.Shared;
 using Microsoft.Extensions.Options;
 using NSubstitute;
 
@@ -17,6 +18,10 @@ namespace FunkArr.Feed.Tests.Crawl;
 
 public sealed class FeedCrawlManagerTests : TestKit
 {
+    public FeedCrawlManagerTests() : base(InMemoryPersistence.Config)
+    {
+    }
+
     private const long ListTimestamp = 1_761_900_000;
     private static readonly TimeSpan _stageTimeout = TimeSpan.FromSeconds(5);
 

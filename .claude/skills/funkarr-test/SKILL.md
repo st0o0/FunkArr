@@ -139,6 +139,23 @@ var actor = Sys.ActorOf(Props.Create<ScoringActor>());
 
 Never use `resolver.Props<T>()` in tests — that's for production DI only.
 
+## Persistent actors
+
+A test class that creates a `ReceivePersistentActor` must pass the shared in-memory persistence config to the `TestKit` base constructor:
+
+```csharp
+using FunkArr.Tests.Shared;
+
+public sealed class <Name>Tests : TestKit
+{
+    public <Name>Tests() : base(InMemoryPersistence.Config)
+    {
+    }
+}
+```
+
+Without it Akka falls back to the local snapshot store and writes `snapshots/` files into the test output directory. Those files outlive the test run and are replayed by the next one, so a snapshot written once (for example by a mutant during mutation testing) makes later runs fail. The test project needs a reference to `FunkArr.Tests.Shared`.
+
 ## IOptionsMonitor in tests
 
 Use `TestOptionsMonitor<T>` from shared infrastructure:

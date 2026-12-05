@@ -4,6 +4,7 @@ using FunkArr.Core.Configuration;
 using FunkArr.Feed.Store;
 using FunkArr.Messages;
 using FunkArr.Messages.Feed;
+using FunkArr.Tests.Shared;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
@@ -12,6 +13,10 @@ namespace FunkArr.Feed.Tests.Store;
 
 public sealed class FeedStoreManagerTests : TestKit
 {
+    public FeedStoreManagerTests() : base(InMemoryPersistence.Config)
+    {
+    }
+
     private static readonly DateTimeOffset _firstSeen = new(2026, 1, 15, 12, 0, 0, TimeSpan.Zero);
 
     private IActorRef CreateManager()

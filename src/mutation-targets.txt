@@ -1,0 +1,11 @@
+# Projects mutated by scripts/run-mutation.sh and .github/workflows/mutation.yml (tests: <name>.Tests)
+# Actor classes are excluded in stryker-config.json (timing-sensitive, see Anvil mutation-testing page);
+# their logic lives in the *State classes, which are mutated.
+FunkArr.Scoring
+FunkArr.RuleSet
+FunkArr.Search
+FunkArr.Feed
+FunkArr.Enrichment
+FunkArr.Download
+FunkArr.History
+FunkArr.ArrApi

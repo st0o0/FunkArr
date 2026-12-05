@@ -1,5 +1,3 @@
-using System.Reflection;
-using FFmpeg.Rx;
 using FunkArr.Download.Ffmpeg;
 
 namespace FunkArr.Download.Tests.Ffmpeg;
@@ -8,15 +6,7 @@ public sealed class RemuxerTests
 {
     private const string CommonPrefix = "-progress pipe:1 -user_agent \"Mozilla/5.0\" ";
 
-    private static async Task<string> BuildArguments(FfmpegInput input)
-    {
-        await using var session = FfmpegProcess.BuildSession(input);
-
-        // The session exposes no public command line; the serialized arguments are the only observable result.
-        return (string)typeof(FfmpegSession)
-            .GetField("_args", BindingFlags.Instance | BindingFlags.NonPublic)!
-            .GetValue(session)!;
-    }
+    private static Task<string> BuildArguments(FfmpegInput input) => FfmpegSessionArguments.Of(input);
 
     [Fact]
     public async Task BuildSession_direct_mp4_copies_streams_without_bitstream_filter()

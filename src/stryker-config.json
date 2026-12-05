@@ -1,0 +1,46 @@
+{
+  "stryker-config": {
+    "test-runner": "mtp",
+    "reporters": ["progress", "cleartext", "html", "json", "markdown"],
+    "thresholds": {
+      "high": 80,
+      "low": 65,
+      "break": 65
+    },
+    "ignore-mutations": ["string"],
+    "mutate": [
+      "!**/obj/**",
+      "!**/*Options.cs",
+      "!**/*OptionsValidator.cs",
+      "!**/ServiceCollectionExtensions.cs",
+      "!**/*Setup.cs",
+      "!**/Telemetry.cs",
+      "!**/AssemblyMarker.cs",
+      "!**/ScoringActor.cs",
+      "!**/ScoringManager.cs",
+      "!**/TestScoringWorker.cs",
+      "!**/RuleSetManager.cs",
+      "!**/RuleSetResolver.cs",
+      "!**/RuleSetUpdater.cs",
+      "!**/RuleSetWorker.cs",
+      "!**/MediathekViewWebManager.cs",
+      "!**/SearchManager.cs",
+      "!**/MovieEvaluationWorker.cs",
+      "!**/MovieSearchWorker.cs",
+      "!**/TvEvaluationWorker.cs",
+      "!**/TvSearchWorker.cs",
+      "!**/FeedCrawlManager.cs",
+      "!**/FeedHarvestActor.cs",
+      "!**/FeedStoreManager.cs",
+      "!**/EnrichmentManager.cs",
+      "!**/TmdbEnrichmentActor.cs",
+      "!**/TvdbEnrichmentActor.cs",
+      "!**/DownloadHistoryManager.cs",
+      "!**/DownloadManager.cs",
+      "!**/DownloadScheduler.cs",
+      "!**/DownloadWorker.cs",
+      "!**/HistoryWorker.cs",
+      "!**/StatsCollector.cs"
+    ]
+  }
+}

@@ -190,6 +190,10 @@ instead of hand-rolled stub classes. Akka actors are never mocked this way - use
 `TestProbe`/real actors (see `funkarr-test` skill). `Substitute.For<T>()` +
 `sub.Member(Arg.Any<...>()).Returns(...)`; verify with `sub.Received(1).Method(...)`.
 
+**Persistent actors in tests** always run on `InMemoryPersistence.Config` (`FunkArr.Tests.Shared`): `public XTests() : base(InMemoryPersistence.Config)`. A bare `TestKit` uses Akka's default local snapshot store, which writes `snapshots/` files into the test output directory; they survive the run and are replayed by the next one (found via mutation testing: mutants wrote snapshots that broke later runs).
+
+Mutation testing (Stryker.NET, runs in Docker or with `--local` on the installed SDK, never part of the PR checks): `bash scripts/run-mutation.sh [Project] [--local]` (no argument: all targets in `src/mutation-targets.txt`). Config: `src/stryker-config.json`. Weekly in CI via `.github/workflows/mutation.yml`.
+
 ## Versioning
 
 Version 0.x - breaking changes are fine without migration code or compatibility shims.

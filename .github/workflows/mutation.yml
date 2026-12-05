@@ -1,0 +1,75 @@
+name: Mutation testing
+
+on:
+  schedule:
+    - cron: "0 3 * * 0"
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "Project to mutate, e.g. FunkArr.Scoring (empty = all targets)"
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.targets.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - id: targets
+        env:
+          INPUT_PROJECT: ${{ inputs.project }}
+        run: |
+          if [ -n "$INPUT_PROJECT" ]; then
+            matrix=$(jq -cn --arg p "$INPUT_PROJECT" '[$p]')
+          else
+            matrix=$(grep -v '^#' src/mutation-targets.txt | grep -v '^[[:space:]]*$' | jq -R -s -c 'split("\n") | map(select(length > 0))')
+          fi
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  mutate:
+    needs: discover
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJson(needs.discover.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: src/global.json
+
+      - name: Run Stryker.NET
+        env:
+          PROJECT: ${{ matrix.project }}
+        run: bash scripts/run-mutation.sh "$PROJECT" --local
+
+      - name: Add the mutation score to the job summary
+        if: always()
+        env:
+          PROJECT: ${{ matrix.project }}
+        run: |
+          report=$(find "src/${PROJECT}.Tests/StrykerOutput" -name mutation-report.md 2>/dev/null | head -n 1)
+          if [ -n "$report" ]; then
+            { echo "## Mutation score: ${PROJECT}"; cat "$report"; } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## Mutation score: ${PROJECT} (no report, the run failed before mutating)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: mutation-${{ matrix.project }}
+          path: src/${{ matrix.project }}.Tests/StrykerOutput/*/reports

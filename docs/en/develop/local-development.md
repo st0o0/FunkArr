@@ -40,3 +40,15 @@ docker compose -f docker-compose.dev.yml down -v             # stop and wipe all
 ```
 
 For UI work, run the Vite dev server on top of the stack, see [Web UI](./web-ui). Configuration options are described in [Configuration](/en/configuration); the dev stack sets them as `FunkArr__…` environment variables.
+
+## Mutation testing
+
+[Stryker.NET](https://stryker-mutator.io/) changes production code in small steps and re-runs the tests. A mutant that survives means no test noticed the change.
+
+```bash
+bash scripts/run-mutation.sh                     # all targets (Docker)
+bash scripts/run-mutation.sh FunkArr.Scoring     # a single target
+bash scripts/run-mutation.sh FunkArr.Scoring --local   # without Docker, using the installed SDK
+```
+
+Targets are listed in `src/mutation-targets.txt`, the configuration lives in `src/stryker-config.json`. Reports go to `src/<Project>.Tests/StrykerOutput/` (git-ignored). Thresholds: target 80%, warning and break below 65%. Actors, options classes and string mutations are excluded; actor logic lives in the `*State` classes, which are mutated. CI runs it weekly via `.github/workflows/mutation.yml`, never on pull requests.

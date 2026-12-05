@@ -68,3 +68,6 @@ scripts/soak/soak-events.log
 
 # Generated catalog
 data/community/CATALOG.md
+
+# Stryker.NET mutation reports
+StrykerOutput/

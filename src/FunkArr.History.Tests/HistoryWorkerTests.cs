@@ -20,7 +20,7 @@ public sealed class HistoryWorkerTests : TestKit
     private readonly TestProbe _statsCollectorProbe;
     private readonly ScoringHistoryOptions _options;
 
-    public HistoryWorkerTests()
+    public HistoryWorkerTests() : base(InMemoryPersistence.Config)
     {
         _statsCollectorProbe = CreateTestProbe();
         var registry = ActorRegistry.For(Sys);
