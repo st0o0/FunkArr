@@ -138,8 +138,8 @@ Key UI details:
 - Vue.js SPA, English as default language
 - Setup wizard URL fields have placeholders but values are empty - must type actual values
 - Docker networking: Arr services reach FunkArr at `http://funkarr:6969`
-- Setup wizard Sonarr/Radarr steps each have TWO buttons: "Create Indexer" AND
-  "Create Download Client". Click BOTH for each service.
+- Setup wizard Sonarr/Radarr steps each have ONE button: "Create Download Client".
+  There is no "Create Indexer" button — Prowlarr handles indexer sync.
 - Activity page has 2 tabs: Queue (default, shows active + queued) and History
 
 ## Phase 5: API Verification (Two Waves)

@@ -216,15 +216,16 @@ with Chrome automation, use the `type` action (physical keyboard) after clicking
 `nativeInputValueSetter` or `form_input` may not trigger Vue's v-model reliably.
 
 Docker networking: Prowlarr/Sonarr/Radarr must reach FunkArr at `http://funkarr:6969` (Docker
-internal DNS). The "Indexer erstellen" / "Download-Client erstellen" buttons make a test
-connection - this only works when all containers are on the same Docker network. From `localhost`
-(the browser), use the FunkArr setup API (`POST /api/setup/{service}/{resource}`) as a fallback.
+internal DNS). The create buttons make a test connection — this only works when all containers
+are on the same Docker network. From `localhost` (the browser), use the FunkArr setup API
+(`POST /api/setup/{service}/{resource}`) as a fallback.
 
-**Prowlarr indexer sync**: The setup wizard creates the FunkArr indexer in Prowlarr, but does
-NOT configure Prowlarr application mappings (`/api/v1/applications`). Without those mappings,
-Prowlarr does not sync the indexer to Sonarr/Radarr. This is expected — configuring Prowlarr
-apps is the user's responsibility. For E2E testing, create indexers directly in Sonarr/Radarr
-via `POST /api/setup/sonarr/indexer` and `POST /api/setup/radarr/indexer` after the wizard.
+**Indexer creation**: The wizard creates the FunkArr indexer only in Prowlarr. The Sonarr and
+Radarr steps show only "Create Download Client" — they do NOT have a "Create Indexer" button.
+Prowlarr is expected to sync the indexer to Sonarr/Radarr via application mappings, but the
+wizard does NOT configure those mappings (`/api/v1/applications`). For E2E testing, create
+indexers directly in Sonarr/Radarr via `POST /api/setup/sonarr/indexer` and
+`POST /api/setup/radarr/indexer` after the wizard.
 
 ### API Ruleset Roundtrip Pitfalls
 
@@ -620,19 +621,16 @@ a count badge. The "All" filter is the default.
 ### Sonarr
 - [ ] **16.9** URL placeholder `http://sonarr:8989` (must type value)
 - [ ] **16.10** Type API key into password field (both URL + key required)
-- [ ] **16.11** Click "Indexer erstellen" → creates Newznab indexer in Sonarr
-- [ ] **16.12** Click "Download-Client erstellen" → creates SABnzbd client
-- [ ] **16.13** Success / duplicate error for both
+- [ ] **16.11** Info note: "Prowlarr syncs the indexer to Sonarr/Radarr automatically. Only the download client is needed here."
+- [ ] **16.12** Click "Download-Client erstellen" → creates SABnzbd download client
+- [ ] **16.13** Success state shown / duplicate error on retry
 
 ### Radarr
 - [ ] **16.14** URL placeholder `http://radarr:7878` (must type value)
 - [ ] **16.15** Type API key into password field
-- [ ] **16.16** Click "Indexer erstellen" → creates Newznab indexer in Radarr. **Note**: Radarr's
-  test query (`t=movie` with no criteria) may fail when no movie entries exist in the feed —
-  the validation item is only returned when the feed is completely empty. If this happens,
-  create the indexer via the Radarr API directly.
-- [ ] **16.17** Click "Download-Client erstellen" → creates SABnzbd client
-- [ ] **16.18** Success / duplicate error for both
+- [ ] **16.16** Info note same as Sonarr (Prowlarr syncs indexer)
+- [ ] **16.17** Click "Download-Client erstellen" → creates SABnzbd download client
+- [ ] **16.18** Success state shown / duplicate error on retry
 
 ### Navigation
 - [ ] **16.19** "Zurück" on each step returns to previous
