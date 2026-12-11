@@ -4,16 +4,21 @@ services:
     restart: unless-stopped
     ports:
       - "8080:6969"
+    # -- User / Group --
+    # The container never runs as root. Without `user:` the process runs as 1654:1654.
+    # FunkArr does not change file ownership: /app/data and the download path must be
+    # writable by this user, otherwise the container stops at startup.
+    #
+    # To run as the owner of your media folder (so Sonarr/Radarr can import):
+    #   1. uncomment `user:` and set it to that owner (`id -u`:`id -g`)
+    #   2. replace the named volume below with a folder you created yourself:
+    #        mkdir -p funkarr-data   ->   - ./funkarr-data:/app/data
+    #      (a named volume is created for 1654:1654 and is not writable by another user)
+    #user: "1000:1000"
     volumes:
       - funkarr-data:/app/data
       - /path/to/media:/media
     environment:
-      # -- User / Group --
-      # UID/GID the FunkArr process runs as. Must have write access to download paths.
-      # Default: 1654
-      #- PUID=1000
-      #- PGID=1000
-
       # -- API Key --
       # Used by Prowlarr/Sonarr/Radarr to authenticate requests.
       # Default: funkarr-default-api-key

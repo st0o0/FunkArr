@@ -22,7 +22,7 @@ No Usenet account needed. No torrents. Just direct downloads from public media l
 - **Health checks** - real health checks for FFmpeg, MediathekViewWeb connectivity, and directory write access
 - **Observability** - Prometheus `/metrics` endpoint with download, search, scoring, enrichment, ruleset, and external API health metrics
 - **Web UI** - download queue with detail view, activity and scoring history, ruleset management, settings with log viewer, and setup health checks
-- **Single container** - runs on any Docker host, SQLite by default, PUID/PGID support
+- **Single container** - runs on any Docker host, SQLite by default, runs as non-root (configurable `user:`)
 
 ## Quick Start
 

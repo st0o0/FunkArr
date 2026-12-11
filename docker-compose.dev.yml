@@ -8,8 +8,6 @@ services:
       - funkarr-data:/app/data
       - media:/shared
     environment:
-      - PUID=1654
-      - PGID=1654
       - Serilog__MinimumLevel__Default=Debug
       - Serilog__MinimumLevel__Override__Akka=Information
       - FunkArr__ApiKey=funkarr-dev-api-key-01
@@ -26,9 +24,23 @@ services:
       - FunkArr__Routes__ChannelRoutes__0__Route=Austria
       - FunkArr__Routes__Default=Direct
     depends_on:
-      - sonarr
-      - radarr
-      - prowlarr
+      media-init:
+        condition: service_completed_successfully
+      sonarr:
+        condition: service_started
+      radarr:
+        condition: service_started
+      prowlarr:
+        condition: service_started
+
+  # A named volume mounted at a path the images do not contain starts out root-owned.
+  # Hand the shared media volume to the non-root user every service runs as.
+  media-init:
+    image: alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+    user: "0:0"
+    command: ["chown", "1654:1654", "/shared"]
+    volumes:
+      - media:/shared
 
   sonarr:
     container_name: sonarr

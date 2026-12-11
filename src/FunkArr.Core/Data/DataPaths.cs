@@ -81,7 +81,7 @@ public sealed partial class DataPaths
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
         {
             throw new InvalidOperationException(
-                $"Cannot create directory '{path}'. Ensure PUID/PGID has write access to the parent directory.", ex);
+                $"Cannot create directory '{path}'. Ensure the container user (image default 1654:1654, or the configured `user:`) has write access to the parent directory.", ex);
         }
 
         var probe = Path.Join(path, $".write-test-{Guid.NewGuid():N}");
@@ -93,7 +93,7 @@ public sealed partial class DataPaths
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
         {
             throw new InvalidOperationException(
-                $"Cannot write to '{path}'. Ensure PUID/PGID has write access to this directory.", ex);
+                $"Cannot write to '{path}'. Ensure the container user (image default 1654:1654, or the configured `user:`) has write access to this directory.", ex);
         }
     }
 

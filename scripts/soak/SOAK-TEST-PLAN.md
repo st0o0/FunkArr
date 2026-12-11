@@ -259,7 +259,7 @@ bash scripts/soak/soak-collector.sh --duration 4h --restart-at 2h --interval 2m
 
 ### Download permission mismatch
 
-FunkArr writes completed downloads with PUID/PGID 1654:1654, but the
+FunkArr writes completed downloads as user 1654:1654, but the
 home-operations Sonarr/Radarr images run as `nobody:nogroup` (65534:65533).
 Sonarr cannot import completed downloads due to permission denied errors,
 which blocks the queue and prevents further searches.
@@ -269,7 +269,7 @@ which blocks the queue and prevents further searches.
 docker exec funkarr sh -c "chmod -R 777 /shared/downloads/complete/"
 ```
 
-**Proper fix**: set matching PUID/PGID across all containers in
+**Proper fix**: set a matching `user:` on all containers in
 `docker-compose.dev.yml`, or configure FunkArr to write with 0777 umask.
 
 ## Post-Test Cleanup

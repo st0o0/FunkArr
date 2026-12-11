@@ -25,7 +25,7 @@ features:
   - title: Observability
     details: Prometheus-`/metrics`-Endpunkt mit Metriken für Downloads, Suche, Scoring, Enrichment, Regelwerke und externe API. Health Checks für FFmpeg, Verzeichnisse und MediathekViewWeb.
   - title: Ein Container
-    details: Läuft auf jedem Docker-Host mit SQLite als Standard. Optionales PostgreSQL für größere Setups. PUID/PGID-Support.
+    details: Läuft auf jedem Docker-Host mit SQLite als Standard. Optionales PostgreSQL für größere Setups. Läuft ohne root mit frei wählbarem Benutzer.
   - title: MediathekViewWeb
     details: Suche wird von [MediathekViewWeb](https://mediathekviewweb.de/#everywhere=true) bereitgestellt - ein freies Community-Projekt, das die Mediatheken von ARD, ZDF, ORF, SRF und weiteren Sendern durchsuchbar macht.
 ---

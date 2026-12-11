@@ -37,27 +37,29 @@ RUN dotnet publish FunkArr/FunkArr.csproj -c Release -a ${TARGETARCH} -o /app/pu
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine@sha256:9dd98219c969bce690111b002347724bbcb903c4604ec3bd09b452ed640b816a
 # apk upgrade pulls Alpine security fixes that are newer than the pinned base image digest.
 # hadolint ignore=DL3017,DL3018
-RUN apk upgrade --no-cache && apk add --no-cache ffmpeg icu-libs su-exec
+RUN apk upgrade --no-cache && apk add --no-cache ffmpeg icu-libs
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
 ENV DOTNET_gcServer=0
 ENV DOTNET_GCConserveMemory=9
+# A runtime user without a passwd entry (compose `user:`) still needs a writable home.
+ENV HOME=/tmp
 ARG VERSION=0.0.0-dev
 LABEL org.opencontainers.image.title="funkarr" \
       org.opencontainers.image.description="German public broadcaster media libraries for the *arr ecosystem" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.source="https://github.com/st0o0/funkarr" \
       org.opencontainers.image.documentation="https://github.com/st0o0/funkarr#readme"
-RUN mkdir -p /app/data/temp
 WORKDIR /app
 COPY --from=build /app/publish .
-COPY data/community/rulesets/ /app/data/rulesets/community/
-COPY data/community/version.txt /app/data/rulesets/version.txt
-COPY entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+COPY --chown=1654:1654 data/community/rulesets/ /app/data/rulesets/community/
+COPY --chown=1654:1654 data/community/version.txt /app/data/rulesets/version.txt
+COPY --chmod=755 entrypoint.sh /entrypoint.sh
+RUN mkdir -p /app/data/temp /media && chown -R 1654:1654 /app/data /media
 VOLUME /app/data
 VOLUME /media
 ENV ASPNETCORE_URLS=http://+:6969
 EXPOSE 6969
+USER 1654:1654
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD ["wget", "-qO", "/dev/null", "http://localhost:6969/healthz"]
 ENTRYPOINT ["/entrypoint.sh"]

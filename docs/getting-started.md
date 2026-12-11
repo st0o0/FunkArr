@@ -10,36 +10,52 @@ services:
     restart: unless-stopped
     ports:
       - "8080:6969"
+    # UID:GID, dem dein Medienordner gehört (`id -u` und `id -g`)
+    user: "1000:1000"
     volumes:
-      - funkarr-data:/app/data
+      - ./funkarr-data:/app/data
       - /path/to/media:/media
     environment:
-      - PUID=1000
-      - PGID=1000
       - FunkArr__ApiKey=your-api-key-here
       - FunkArr__Download__Path=/media/downloads
       - FunkArr__Download__Categories__0__Name=tv
       - FunkArr__Download__Categories__0__Dir=tv
       - FunkArr__Download__Categories__1__Name=movies
       - FunkArr__Download__Categories__1__Dir=movies
-
-volumes:
-  funkarr-data:
 ```
 
 ```bash
+# Datenordner vorher anlegen, damit er dir gehört und nicht root
+mkdir -p funkarr-data
 docker compose up -d
 ```
 
 Die Web-Oberfläche ist unter `http://localhost:8080` erreichbar.
 
 ::: tip Hinweise
-- **PUID/PGID**: Setzt die Benutzer-/Gruppen-ID im Container. Standard ist `1654`. Setze `PUID=1000` und `PGID=1000` um Berechtigungsprobleme zu vermeiden.
+- **Benutzer**: Der Container läuft nie als root. `user:` legt UID/GID des FunkArr-Prozesses fest; nimm den Besitzer deines Medienordners, damit Sonarr/Radarr die Downloads importieren können. Ohne `user:` läuft der Prozess als `1654:1654`.
+- **Schreibrechte**: FunkArr ändert keine Dateibesitzer. `/app/data` und der Download-Pfad müssen für den konfigurierten Benutzer schreibbar sein, sonst beendet sich der Container beim Start mit einer Meldung, die den Pfad nennt.
 - **API-Schlüssel**: Ohne `FunkArr__ApiKey` wird der Standard-Schlüssel `funkarr-default-api-key` verwendet. Setze deinen eigenen für produktive Nutzung.
 - **Datenbank**: SQLite ist Standard. Für PostgreSQL siehe [Konfiguration](configuration).
 - **Pfade**: Sonarr/Radarr benötigen den Download-Pfad am selben Mount-Punkt um abgeschlossene Downloads importieren zu können.
 - **Ports**: Im Docker-Netzwerk läuft FunkArr auf Port `6969`. Port `8080` ist nur das Host-Mapping.
 :::
+
+::: warning Umstieg von PUID/PGID
+`PUID` und `PGID` werden nicht mehr unterstützt. Entferne beide Variablen und setze stattdessen `user: "<PUID>:<PGID>"` am Service; deine vorhandenen Daten gehören diesem Benutzer bereits. Sind die Variablen noch auf einen anderen Benutzer gesetzt, startet der Container nicht und schreibt die nötige Zeile ins Log. Installationen, die `PUID`/`PGID` nie gesetzt haben, müssen nichts ändern.
+:::
+
+### Benanntes Volume statt Ordner
+
+Ein benanntes Volume für `/app/data` wird für den Standardbenutzer `1654:1654` angelegt. Verwende es nur ohne `user:`:
+
+```yaml
+    volumes:
+      - funkarr-data:/app/data
+      - /path/to/media:/media
+```
+
+In diesem Fall muss `/path/to/media` für UID oder GID `1654` schreibbar sein (zum Beispiel `chown -R 1654:1654 /path/to/media/downloads`).
 
 ## Einrichtung in Prowlarr / Sonarr / Radarr
 

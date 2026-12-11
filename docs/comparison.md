@@ -32,7 +32,7 @@ Alle drei Projekte nutzen dieselbe MediathekViewWeb API. Die verfügbaren Inhalt
 | **Warteschlange**      | Persistent, 3 Prioritätsstufen, Pause/Fortsetzen, Wiederholen | Nicht dokumentiert | Nicht dokumentiert |
 | **Monitoring**         | Prometheus-`/metrics` (OpenTelemetry), `/healthz` | Nicht dokumentiert | Nicht dokumentiert |
 | **UI-Sprachen**        | Deutsch (inkl. de-AT, de-CH), Englisch | Nicht dokumentiert | Nicht dokumentiert |
-| **PUID/PGID**          | Ja                   | Nicht dokumentiert      | Ja                      |
+| **Container-Benutzer** | Ohne root, per `user:` | Nicht dokumentiert    | PUID/PGID               |
 | **ORF/SRF**            | Via MediathekViewWeb | M3U-Download (beta.12) | HLS via yt-dlp (SRF braucht SRG-SSR-Credentials) |
 
 ## MediathekArr
