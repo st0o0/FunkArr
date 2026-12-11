@@ -1,66 +1,52 @@
 # container-permissions Specification
 
 ## Purpose
-Defines the container runtime user identity (PUID/PGID), root mode, data directory ownership and privilege dropping.
-
+Defines the non-root runtime user of the container, how it is overridden through the container runtime, data directory ownership and the umask.
 ## Requirements
+### Requirement: Non-root runtime identity
+The image SHALL declare the numeric user `1654:1654` and the FunkArr process SHALL run with that identity unless the container runtime overrides it. No process in the container SHALL run as root unless the operator explicitly selects UID 0 through the container runtime.
 
-### Requirement: Configurable runtime user identity
-The container SHALL accept `PUID` and `PGID` environment variables to control which UID and GID the FunkArr process runs as. Both SHALL default to `1654` when not specified.
-
-#### Scenario: Default identity without PUID/PGID
-- **WHEN** the container starts without PUID or PGID environment variables
+#### Scenario: Default identity
+- **WHEN** the container starts without a user override
 - **THEN** the FunkArr process SHALL run as UID 1654 and GID 1654
+- **AND** the first process of the container SHALL already run as UID 1654
 
-#### Scenario: Custom PUID and PGID
-- **WHEN** the container starts with `PUID=1000` and `PGID=1000`
+#### Scenario: Identity overridden by the runtime
+- **WHEN** the container starts with the runtime user set to `1000:1000`
 - **THEN** the FunkArr process SHALL run as UID 1000 and GID 1000
+- **AND** the application SHALL start successfully when `/app/data` and the download path are writable by that identity
 
-#### Scenario: Only PUID specified
-- **WHEN** the container starts with `PUID=1000` and no PGID
-- **THEN** the FunkArr process SHALL run as UID 1000 and GID 1654
+#### Scenario: Image passes the root-user check
+- **WHEN** the Dockerfile is scanned for misconfigurations without an ignore file
+- **THEN** the scan SHALL NOT report that the image user is root
 
-### Requirement: Root mode bypass
-The container SHALL skip user creation and privilege dropping when PUID or PGID is set to `0`, running the process as root.
+### Requirement: Legacy identity variables are rejected
+The entrypoint SHALL refuse to start when `PUID` or `PGID` is set to a value that differs from the actual runtime UID or GID, and SHALL print a message that names the runtime `user` setting as the replacement.
 
-#### Scenario: PUID set to zero
-- **WHEN** the container starts with `PUID=0`
-- **THEN** the FunkArr process SHALL run as root (UID 0)
+#### Scenario: Leftover PUID does not match
+- **WHEN** the container starts as `1654:1654` with `PUID=1000`
+- **THEN** the container SHALL exit with a non-zero exit code before the application starts
+- **AND** the error output SHALL state that `PUID`/`PGID` are no longer supported and that `user: "1000:<gid>"` must be set instead
 
-#### Scenario: PGID set to zero
-- **WHEN** the container starts with `PGID=0`
-- **THEN** the FunkArr process SHALL run as root (UID 0)
+#### Scenario: Leftover variables match the runtime identity
+- **WHEN** the container starts with the runtime user `1000:1000` and `PUID=1000`, `PGID=1000`
+- **THEN** the application SHALL start normally
 
-### Requirement: Data directory ownership
-The entrypoint SHALL set ownership of `/app/data` (recursively) to the configured PUID:PGID before starting the application.
+### Requirement: Data directory ownership in the image
+The image SHALL contain `/app/data` owned by `1654:1654`. The container SHALL NOT change the ownership of any file or directory at startup.
 
-#### Scenario: Data directory chown on startup
-- **WHEN** the container starts with `PUID=1000` and `PGID=1000`
-- **THEN** all files and directories under `/app/data` SHALL be owned by UID 1000 and GID 1000
+#### Scenario: Fresh named volume
+- **WHEN** a new named volume is mounted at `/app/data` and the container starts with the default identity
+- **THEN** the application SHALL be able to create its database and working files in `/app/data`
 
-#### Scenario: Ownership transition from previous config
-- **WHEN** `/app/data` contains files owned by UID 1654 and the container starts with `PUID=1000`
-- **THEN** all files under `/app/data` SHALL be re-owned to UID 1000
+#### Scenario: No ownership change at startup
+- **WHEN** the container starts with files in `/app/data` or `/media` owned by another UID
+- **THEN** the ownership of those files SHALL remain unchanged
 
-### Requirement: Media volume not modified
-The entrypoint SHALL NOT chown or modify ownership of the `/media` volume or any user-configured download paths outside `/app/data`.
+### Requirement: Group-writable umask
+The entrypoint SHALL set umask `0002` before starting the application so that containers sharing the group can modify the files FunkArr creates.
 
-#### Scenario: Media volume untouched
-- **WHEN** the container starts with any PUID/PGID values
-- **THEN** file ownership under `/media` SHALL remain unchanged
+#### Scenario: Created files are group-writable
+- **WHEN** the FunkArr process creates a file and a directory in the download path
+- **THEN** the file SHALL have permissions 664 and the directory 775
 
-### Requirement: Privilege dropping via su-exec
-The entrypoint SHALL use `su-exec` to drop from root to the configured user before executing the .NET application. The `su-exec` call SHALL use `exec` to replace the shell process.
-
-#### Scenario: Process runs as non-root
-- **WHEN** the container starts with `PUID=1000` and `PGID=1000`
-- **THEN** the `dotnet FunkArr.dll` process SHALL have effective UID 1000 and GID 1000
-- **AND** there SHALL be no intermediate shell process between the entrypoint and the .NET process
-
-### Requirement: No umask workaround
-The entrypoint SHALL NOT set `umask 000` or any other permissive umask. File permissions SHALL be determined by the process's default umask (0022).
-
-#### Scenario: Default umask
-- **WHEN** the container starts
-- **THEN** the FunkArr process SHALL run with umask 0022
-- **AND** newly created files SHALL have permissions 644 and directories 755
