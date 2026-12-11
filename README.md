@@ -97,6 +97,21 @@ All configuration is via environment variables (`FunkArr__…`). Defaults work o
 
 See [docker-compose.example.yml](docker-compose.example.yml) for a copy-paste ready template with all options. For the full configuration reference including network routes, logging, and health checks, see the [documentation site](https://funkarr.st0o0.net/en/configuration).
 
+### Container user
+
+The container never runs as root. Without further configuration the process runs as `1654:1654`. To run it as the owner of your media folder, set `user:` on the service and give it a data folder you own:
+
+```yaml
+    user: "1000:1000"
+    volumes:
+      - ./funkarr-data:/app/data   # mkdir -p funkarr-data first
+      - /path/to/media:/media
+```
+
+FunkArr does not change file ownership: `/app/data` and the download path must be writable by that user, otherwise the container stops at startup and names the path.
+
+**Upgrading from `PUID`/`PGID`:** both variables are no longer supported. Remove them and set `user: "<PUID>:<PGID>"` instead; your existing data already belongs to that user. If they are still set to a different user, the container refuses to start and logs the line to add. Installations that never set them need no change. Details: [Getting Started](https://funkarr.st0o0.net/en/getting-started).
+
 ## Privacy / Network Connections
 
 FunkArr makes outbound connections to these hosts during normal operation:
