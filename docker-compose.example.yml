@@ -13,7 +13,10 @@ services:
     #   1. uncomment `user:` and set it to that owner (`id -u`:`id -g`)
     #   2. replace the named volume below with a folder you created yourself:
     #        mkdir -p funkarr-data   ->   - ./funkarr-data:/app/data
-    #      (a named volume is created for 1654:1654 and is not writable by another user)
+    #      (a new named volume is created for 1654:1654 and is not writable by another user)
+    #
+    # Upgrading from PUID/PGID: set `user:` to those values and keep your existing
+    # /app/data volume or folder; its files already belong to that user.
     #user: "1000:1000"
     volumes:
       - funkarr-data:/app/data

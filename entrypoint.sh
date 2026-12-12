@@ -17,4 +17,13 @@ fi
 # Group-writable files so other containers sharing the same GID can import
 umask 0002
 
+# Copy the bundled community rulesets into a data folder that has none yet.
+# Docker pre-fills only empty named volumes, never a bind-mounted folder.
+data="${FunkArr__DataPath:-/app/data}"
+if [ ! -e "$data/rulesets/version.txt" ] && [ -z "$(ls -A "$data/rulesets/community" 2>/dev/null)" ]; then
+    if ! { mkdir -p "$data/rulesets" && cp -R /app/bundled/rulesets/. "$data/rulesets/"; } 2>/dev/null; then
+        echo "FunkArr: could not copy the bundled rulesets to $data/rulesets (is $data writable by ${uid}:${gid}?)" >&2
+    fi
+fi
+
 exec dotnet FunkArr.dll

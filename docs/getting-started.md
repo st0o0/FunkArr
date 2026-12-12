@@ -35,6 +35,7 @@ Die Web-Oberfläche ist unter `http://localhost:8080` erreichbar.
 ::: tip Hinweise
 - **Benutzer**: Der Container läuft nie als root. `user:` legt UID/GID des FunkArr-Prozesses fest; nimm den Besitzer deines Medienordners, damit Sonarr/Radarr die Downloads importieren können. Ohne `user:` läuft der Prozess als `1654:1654`.
 - **Schreibrechte**: FunkArr ändert keine Dateibesitzer. `/app/data` und der Download-Pfad müssen für den konfigurierten Benutzer schreibbar sein, sonst beendet sich der Container beim Start mit einer Meldung, die den Pfad nennt.
+- **Regelwerke**: Beim ersten Start kopiert FunkArr die mitgelieferten Community-Regelwerke in einen leeren Datenordner. Spätere Aktualisierungen kommen von GitHub.
 - **API-Schlüssel**: Ohne `FunkArr__ApiKey` wird der Standard-Schlüssel `funkarr-default-api-key` verwendet. Setze deinen eigenen für produktive Nutzung.
 - **Datenbank**: SQLite ist Standard. Für PostgreSQL siehe [Konfiguration](configuration).
 - **Pfade**: Sonarr/Radarr benötigen den Download-Pfad am selben Mount-Punkt um abgeschlossene Downloads importieren zu können.
@@ -42,12 +43,16 @@ Die Web-Oberfläche ist unter `http://localhost:8080` erreichbar.
 :::
 
 ::: warning Umstieg von PUID/PGID
-`PUID` und `PGID` werden nicht mehr unterstützt. Entferne beide Variablen und setze stattdessen `user: "<PUID>:<PGID>"` am Service; deine vorhandenen Daten gehören diesem Benutzer bereits. Sind die Variablen noch auf einen anderen Benutzer gesetzt, startet der Container nicht und schreibt die nötige Zeile ins Log. Installationen, die `PUID`/`PGID` nie gesetzt haben, müssen nichts ändern.
+`PUID` und `PGID` werden nicht mehr unterstützt. Entferne beide Variablen und setze stattdessen `user: "<PUID>:<PGID>"` am Service. Sind die Variablen noch auf einen anderen Benutzer gesetzt, startet der Container nicht und schreibt die nötige Zeile ins Log. Installationen, die `PUID`/`PGID` nie gesetzt haben, müssen nichts ändern.
+
+- **Lass deinen bisherigen `/app/data`-Mount genau so, wie er ist**, egal ob benanntes Volume oder Ordner. Die Dateien darin gehören bereits deiner `PUID:PGID`. Wechselst du auf einen neuen Ordner, startet FunkArr mit einer leeren Datenbank.
+- **Bisher als root gelaufen (`PUID=0`)?** Setze `user: "0:0"`.
+- **Kein `user`-Feld in deiner Oberfläche (Unraid, Synology, Portainer-Templates)?** Übergib `--user <PUID>:<PGID>` als zusätzliches Docker-Argument (Unraid: "Extra Parameters").
 :::
 
 ### Benanntes Volume statt Ordner
 
-Ein benanntes Volume für `/app/data` wird für den Standardbenutzer `1654:1654` angelegt. Verwende es nur ohne `user:`:
+Ein neues benanntes Volume für `/app/data` wird für den Standardbenutzer `1654:1654` angelegt, verwende ein neues also nur ohne `user:`. Ein Volume, das eine ältere Version bereits mit `PUID`/`PGID` genutzt hat, gehört diesem Benutzer und funktioniert mit dem passenden `user:` weiter.
 
 ```yaml
     volumes:

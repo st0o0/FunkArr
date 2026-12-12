@@ -51,10 +51,12 @@ LABEL org.opencontainers.image.title="funkarr" \
       org.opencontainers.image.documentation="https://github.com/st0o0/funkarr#readme"
 WORKDIR /app
 COPY --from=build /app/publish .
-COPY --chown=1654:1654 data/community/rulesets/ /app/data/rulesets/community/
-COPY --chown=1654:1654 data/community/version.txt /app/data/rulesets/version.txt
+# Bundled community rulesets live outside the data volume; the entrypoint copies
+# them into a data folder that has none yet (a bind mount starts empty).
+COPY data/community/rulesets/ /app/bundled/rulesets/community/
+COPY data/community/version.txt /app/bundled/rulesets/version.txt
 COPY --chmod=755 entrypoint.sh /entrypoint.sh
-RUN mkdir -p /app/data/temp /media && chown -R 1654:1654 /app/data /media
+RUN mkdir -p /app/data/temp /media && chown 1654:1654 /app/data /app/data/temp /media
 VOLUME /app/data
 VOLUME /media
 ENV ASPNETCORE_URLS=http://+:6969

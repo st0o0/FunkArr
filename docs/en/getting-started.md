@@ -35,6 +35,7 @@ The web UI is available at `http://localhost:8080`.
 ::: tip Notes
 - **User**: The container never runs as root. `user:` sets the UID/GID of the FunkArr process; use the owner of your media folder so Sonarr/Radarr can import the downloads. Without `user:` the process runs as `1654:1654`.
 - **Write access**: FunkArr does not change file ownership. `/app/data` and the download path must be writable by the configured user, otherwise the container stops at startup with a message naming the path.
+- **Rulesets**: On the first start FunkArr copies the bundled community rulesets into an empty data folder. Later updates come from GitHub.
 - **API Key**: Without `FunkArr__ApiKey`, the default key `funkarr-default-api-key` is used. Set your own for production use.
 - **Database**: SQLite is the default. For PostgreSQL see [Configuration](configuration).
 - **Paths**: Sonarr/Radarr need the download path mounted at the same path to import completed downloads.
@@ -42,12 +43,16 @@ The web UI is available at `http://localhost:8080`.
 :::
 
 ::: warning Upgrading from PUID/PGID
-`PUID` and `PGID` are no longer supported. Remove both variables and set `user: "<PUID>:<PGID>"` on the service instead; your existing data already belongs to that user. If the variables are still set to a different user, the container refuses to start and logs the line to add. Installations that never set `PUID`/`PGID` need no change.
+`PUID` and `PGID` are no longer supported. Remove both variables and set `user: "<PUID>:<PGID>"` on the service instead. If the variables are still set to a different user, the container refuses to start and logs the line to add. Installations that never set `PUID`/`PGID` need no change.
+
+- **Keep your existing `/app/data` mount exactly as it is**, whether it is a named volume or a folder. Its files already belong to your `PUID:PGID`. If you switch to a new folder, FunkArr starts with an empty database.
+- **Ran as root before (`PUID=0`)?** Set `user: "0:0"`.
+- **No `user` field in your UI (Unraid, Synology, Portainer templates)?** Pass `--user <PUID>:<PGID>` as an extra Docker argument (Unraid: "Extra Parameters").
 :::
 
 ### Named volume instead of a folder
 
-A named volume for `/app/data` is created for the default user `1654:1654`. Use it only without `user:`:
+A new named volume for `/app/data` is created for the default user `1654:1654`, so use a new one only without `user:`. A volume that an older version already used with `PUID`/`PGID` belongs to that user and keeps working with the matching `user:`.
 
 ```yaml
     volumes:

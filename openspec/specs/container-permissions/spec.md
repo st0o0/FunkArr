@@ -32,6 +32,17 @@ The entrypoint SHALL refuse to start when `PUID` or `PGID` is set to a value tha
 - **WHEN** the container starts with the runtime user `1000:1000` and `PUID=1000`, `PGID=1000`
 - **THEN** the application SHALL start normally
 
+### Requirement: Bundled rulesets reach an empty data folder
+The image SHALL keep the bundled community rulesets outside `/app/data`, and the entrypoint SHALL copy them into the data folder when that folder contains neither a ruleset version file nor community rulesets. The entrypoint SHALL NOT overwrite rulesets that are already present.
+
+#### Scenario: Empty bind-mounted data folder
+- **WHEN** the container starts with an empty folder mounted at `/app/data` that the runtime user can write to
+- **THEN** `/app/data/rulesets/community` SHALL contain the bundled rulesets and `/app/data/rulesets/version.txt` SHALL exist before the application starts
+
+#### Scenario: Data folder already has rulesets
+- **WHEN** the container starts with a data folder that already contains `rulesets/version.txt`
+- **THEN** the entrypoint SHALL leave the existing rulesets unchanged
+
 ### Requirement: Data directory ownership in the image
 The image SHALL contain `/app/data` owned by `1654:1654`. The container SHALL NOT change the ownership of any file or directory at startup.
 

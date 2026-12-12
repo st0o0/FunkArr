@@ -257,20 +257,13 @@ bash scripts/soak/soak-collector.sh --duration 4h --restart-at 2h --interval 2m
 
 ## Known Issues
 
-### Download permission mismatch
+### Download permission mismatch (resolved)
 
-FunkArr writes completed downloads as user 1654:1654, but the
-home-operations Sonarr/Radarr images run as `nobody:nogroup` (65534:65533).
-Sonarr cannot import completed downloads due to permission denied errors,
-which blocks the queue and prevents further searches.
-
-**Workaround** (during a running test):
-```bash
-docker exec funkarr sh -c "chmod -R 777 /shared/downloads/complete/"
-```
-
-**Proper fix**: set a matching `user:` on all containers in
-`docker-compose.dev.yml`, or configure FunkArr to write with 0777 umask.
+FunkArr writes completed downloads as `1654:1654`. `docker-compose.dev.yml` runs
+Sonarr, Radarr and Prowlarr under the same `user:`, and the `media-init` service
+hands the shared volume to that user, so imports work without a workaround.
+If imports fail with permission denied, check that all four services still share
+the same `user:`.
 
 ## Post-Test Cleanup
 
