@@ -36,7 +36,7 @@ services:
   # A named volume mounted at a path the images do not contain starts out root-owned.
   # Hand the shared media volume to the non-root user every service runs as.
   media-init:
-    image: alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+    image: alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
     user: "0:0"
     command: ["chown", "1654:1654", "/shared"]
     volumes:
