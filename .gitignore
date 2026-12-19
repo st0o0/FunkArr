@@ -64,6 +64,7 @@ scripts/soak/soak-events.log
 .claude/*
 !.claude/skills/
 !.claude/commands/
+!.claude/rules/
 !.claude/settings.json
 
 # Generated catalog

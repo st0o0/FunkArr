@@ -1,6 +1,6 @@
 // FunkArr architecture model: context, containers and actors.
-// Keep the actors in sync with the actor topology in AGENTS.md and
-// docs/en/contributing/architecture/actors.md.
+// Keep the actors in sync with the actor topology in .claude/rules/actor-topology.md and
+// docs/en/develop/actors.md.
 
 model {
 
