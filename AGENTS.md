@@ -128,7 +128,7 @@ src/
 
 ## Build & test
 
-All commands run from repo root (never cd into src/):
+Build and format run from the repo root:
 
 ```powershell
 dotnet build src/FunkArr.slnx
@@ -148,7 +148,7 @@ instead of hand-rolled stub classes. Akka actors are never mocked this way - use
 `TestProbe`/real actors. `Substitute.For<T>()` +
 `sub.Member(Arg.Any<...>()).Returns(...)`; verify with `sub.Received(1).Method(...)`.
 
-**Persistent actors in tests** always run on `InMemoryPersistence.Config` (`FunkArr.Tests.Shared`): `public XTests() : base(InMemoryPersistence.Config)`. A bare `TestKit` uses Akka's default local snapshot store, which writes `snapshots/` files into the test output directory; they survive the run and are replayed by the next one (found via mutation testing: mutants wrote snapshots that broke later runs).
+**Persistent actors in tests** always run on `InMemoryPersistence.Config` (`FunkArr.Tests.Shared`): `public XTests() : base(InMemoryPersistence.Config)`. A bare `TestKit` uses Akka's default local snapshot store, which writes `snapshots/` files into the test output directory; they survive the run and are replayed by the next one.
 
 Mutation testing (Stryker.NET, runs in Docker or with `--local` on the installed SDK, never part of the PR checks): `bash scripts/run-mutation.sh [Project] [--local]` (no argument: all targets in `src/mutation-targets.txt`). Config: `src/stryker-config.json`. Weekly in CI via `.github/workflows/mutation.yml`.
 
@@ -165,7 +165,7 @@ Revisit once version hits 1.0+.
 
 ## Dev environment
 
-Run via `docker compose -f docker-compose.dev.yml up -d --build`, never `dotnet run`.
+Run the FunkArr host via `docker compose -f docker-compose.dev.yml up -d --build`, never `dotnet run`.
 Ports: FunkArr 6969, Sonarr 8989, Radarr 7878, Prowlarr 9696. Frontend uses pnpm.
 Manual E2E test plan: `src/FunkArr.UI/e2e/E2E-TEST-PLAN.md` (run via the `e2e-verify` skill).
 

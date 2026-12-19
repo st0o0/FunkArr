@@ -14,20 +14,20 @@ designed so each step builds the state for subsequent steps.
 
 1. Read `src/FunkArr.UI/e2e/E2E-TEST-PLAN.md` fully before starting
 2. Execute Phase 0 (environment setup) below
-3. Follow the **Test Execution Order** at the bottom of the plan (steps 1-29)
+3. Follow the **Test Execution Order** at the bottom of the plan, step by step
 4. Use the plan's **Setup Recipes** for creating each state
-5. At Phase 5 (step 26+), spawn parallel subagents as described below
+5. At the plan's "API smoke tests" step, spawn parallel subagents as described below
 6. Write results to `E2E-TEST-RESULTS-<DATE>.md`
 
 **NEVER skip a test.** If it needs state, create that state first.
 
 ## Architecture
 
-The main agent (Opus) handles all sequential/browser work (Phases 0-4), then runs
+The main agent handles all sequential/browser work (Phases 0-4), then runs
 API subagents in two waves to avoid state conflicts.
 
 ```
-Main Agent (Opus):
+Main agent:
   Phase 0: Docker setup, health, Sonarr/Radarr config
   Phase 1: Browser - Setup Wizard, Dashboard, Sidebar, Settings
   Phase 2: Browser - Ruleset CRUD (Create, Edit, List, Detail, Export, Delete)
@@ -50,19 +50,19 @@ Main Agent (Opus):
 
 ### Subagent isolation
 
-- **api-downloads** (Wave 1, exclusive): Sections 21, 28, 29.11. Mutates download
+- **api-downloads** (Wave 1, exclusive): Sections 21, 28, 36.12. Mutates download
   state. Runs ALONE — no other agent may touch downloads, trigger Sonarr/Radarr
   searches, or resume the pipeline while this agent runs. The agent guards its own
   state by re-pausing and re-verifying the queue before each mutation phase.
-- **api-readonly** (Wave 2): Sections 20, 22, 27, 29.1-29.2, 29.5. Pure GET requests.
-- **api-rulesets** (Wave 2): Sections 23, 29.3-29.4. Mutates ruleset state.
-- **Main agent concurrent** (Wave 2): Sections 19, 26, 29.9-29.10. SSE tests need
+- **api-readonly** (Wave 2): Sections 20, 22, 27, 36.1-36.2, 36.5. Pure GET requests.
+- **api-rulesets** (Wave 2): Sections 23, 36.3-36.4. Mutates ruleset state.
+- **Main agent concurrent** (Wave 2): Sections 19, 26, 36.10-36.11. SSE tests need
   docker pause/unpause. Radarr flow needs Sonarr/Radarr state.
 
 ### Subagent result validation
 
 Haiku subagents return raw PASS/FAIL results. Before writing to the results file,
-the main agent (Opus) must:
+the main agent must:
 1. Parse each subagent's result table
 2. Sanity-check any FAIL results - if the failure description seems like a
    misinterpretation (e.g. "field missing" when the field has a different name),
@@ -211,12 +211,12 @@ API Key: funkarr-dev-api-key-01
 | 27.5 | Duration filter | GET /api/mediathek/search?q=Tatort&minDuration=600 -> results with duration >= 600 |
 | 27.6 | Sort | GET /api/mediathek/search?q=Tatort&sortBy=timestamp -> results (verify 200 OK, only "timestamp" is valid) |
 
-### Section 29: Error handling (read-only subset)
+### Section 36: Error handling (read-only subset)
 | # | Test | Method |
 |---|------|--------|
-| 29.1 | Unknown route | GET /api/nonexistent -> 404 |
-| 29.2 | Unknown ruleset | GET /api/rulesets/nonexistent-id-xyz -> 404 (not 500) |
-| 29.5 | Invalid Newznab type | GET /index/api?t=invalid&apikey=<key> -> error XML or 4xx |
+| 36.1 | Unknown route | GET /api/nonexistent -> 404 |
+| 36.2 | Unknown ruleset | GET /api/rulesets/nonexistent-id-xyz -> 404 (not 500) |
+| 36.5 | Invalid Newznab type | GET /index/api?t=invalid&apikey=<key> -> error XML or 4xx |
 
 ## Output format
 
@@ -341,7 +341,7 @@ dispatches the item, so it must be last):
 | # | Test | Method |
 |---|------|--------|
 | 28.5 | Resume | POST /api/downloads/queue/resume -> 200 |
-| 29.11 | Concurrency | After resume, GET /download/api?mode=queue&apikey=<key> -> at most 2 items with status "Downloading", rest "Queued" or waiting |
+| 36.12 | Concurrency | After resume, GET /download/api?mode=queue&apikey=<key> -> at most 2 items with status "Downloading", rest "Queued" or waiting |
 
 ### Phase G: History operations
 | # | Test | Method |
@@ -401,8 +401,8 @@ IMPORTANT: The API uses NUMERIC enum values, not strings. When creating/updating
 ### Phase D: Error handling
 | # | Test | Method |
 |---|------|--------|
-| 29.3 | Invalid JSON | Use Invoke-WebRequest -SkipHttpErrorCheck: POST /api/rulesets with body "not json" and Content-Type application/json -> expect 400 status |
-| 29.4 | Delete community | Use Invoke-WebRequest -SkipHttpErrorCheck: DELETE /api/rulesets/<COMMUNITY_ID> -> expect error response (not 204). Community rulesets cannot be deleted. |
+| 36.3 | Invalid JSON | Use Invoke-WebRequest -SkipHttpErrorCheck: POST /api/rulesets with body "not json" and Content-Type application/json -> expect 400 status |
+| 36.4 | Delete community | Use Invoke-WebRequest -SkipHttpErrorCheck: DELETE /api/rulesets/<COMMUNITY_ID> -> expect error response (not 204). Community rulesets cannot be deleted. |
 
 ## Output format
 
@@ -429,7 +429,7 @@ While those subagents run, the main agent executes these tests itself:
 - Trigger movie search via Radarr API
 - Verify FunkArr receives request, scoring works, download queues
 
-**SSE resilience (Section 29.9-29.10)**:
+**SSE resilience (Section 36.10-36.11)**:
 - Open Settings page in browser (log stream)
 - `docker pause funkarr; Start-Sleep -Seconds 3; docker unpause funkarr`
 - Verify stream reconnects
@@ -451,7 +451,7 @@ Write results to `E2E-TEST-RESULTS-<DATE>.md` in the repo root:
 
 **Stack**: FunkArr v<version>, Sonarr, Radarr, Prowlarr
 **Duration**: ~X minutes
-**Agents**: Main (Opus) + 3 API subagents (Haiku)
+**Agents**: Main agent + 3 API subagents (Haiku)
 
 ## Summary
 

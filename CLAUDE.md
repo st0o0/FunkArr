@@ -22,7 +22,7 @@ The FunkArr-specific extensions on top of that are in AGENTS.md.
 
 ### Plugin skills
 
-- Akka.NET: `dotnet-skills:akka-*` (hosting, testing, best-practices, management)
+- Akka.NET: `dotnet-skills:akka-*` (testing, best-practices, management). Where a plugin skill disagrees with AGENTS.md (for example `akka-hosting-actor-patterns` teaches `GenericChildPerEntityParent`; AGENTS.md requires `WithEntityRegion`), AGENTS.md wins.
 - Actor patterns: `dotnet-skills:csharp-concurrency-patterns`
 - C# coding: `dotnet-skills:csharp-coding-standards`, `dotnet-skills:csharp-type-design-performance`
 - EF Core / DB: `dotnet-skills:efcore-patterns`, `dotnet-skills:database-performance`

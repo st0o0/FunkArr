@@ -1,6 +1,6 @@
 # Bauen und testen
 
-Alle Befehle laufen im Repository-Root.
+Die Befehle laufen im Repository-Root, sofern nichts anderes dabeisteht.
 
 ## Voraussetzungen
 
@@ -20,7 +20,7 @@ dotnet format src/FunkArr.slnx --verify-no-changes
 
 `TreatWarningsAsErrors` ist in jedem Projekt aktiv. Behebe die Ursache einer Warnung, statt sie zu unterdrücken. `dotnet format src/FunkArr.slnx` korrigiert die Formatierung.
 
-Die Tests nutzen xUnit v3 auf Microsoft.Testing.Platform. Jedes Testprojekt ist ein Programm, also startest du es mit `dotnet run`, nicht mit `dotnet test`:
+Die Tests nutzen xUnit v3 auf Microsoft.Testing.Platform. Die ganze Solution läuft mit `dotnet test --solution FunkArr.slnx` aus `src/`. Jedes Testprojekt ist außerdem ein Programm, ein einzelnes Projekt startest du also mit `dotnet run`:
 
 ```bash
 dotnet run --project src/FunkArr.Download.Tests/FunkArr.Download.Tests.csproj

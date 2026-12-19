@@ -167,7 +167,7 @@ Use:
   (ActorSystemName, BuildSystem); one actor system per host.
 - **Actor resolution** - `context.GetActor<T>()`, `context.GetActorAsync<T>()`,
   `context.ResolveChildActor<T>()` (Terp.Akka).
-- **Backoff** - `props.BackoffOnFailure(...)` (Terp.Akka) and
+- **Backoff** - `props.BackoffOnFailure(...)` (Terp.Akka) for non-persistent actors; a wrapped persistent actor uses `BackoffOnStop`. Also
   `Terp.Resilience.Backoff.Create(...).DelayWithJitter(...)`.
 
 Do NOT use:
