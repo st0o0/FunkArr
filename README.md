@@ -2,7 +2,7 @@
 
 [![Release](https://img.shields.io/github/v/release/st0o0/funkarr?sort=semver&style=flat-square)](https://github.com/st0o0/funkarr/releases)
 [![GHCR](https://img.shields.io/badge/ghcr.io-st0o0%2Ffunkarr-2496ED?style=flat-square&logo=docker&logoColor=white)](https://github.com/st0o0/funkarr/pkgs/container/funkarr)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](LICENSE)
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-green.svg?style=flat-square)](LICENSE)
 
 German-language public broadcaster Mediathek integration for the *arr ecosystem. Searches ARD, ZDF, ORF, SRF, and other Mediatheken via [MediathekViewWeb](https://mediathekviewweb.de/), downloads video and subtitles, remuxes to MKV with FFmpeg, and exposes standard APIs so Sonarr, Radarr, and Prowlarr treat it like a Usenet indexer and download client.
 
@@ -159,4 +159,4 @@ Other projects in this space:
 
 ## License
 
-[MIT](LICENSE)
+Copyright (c) 2026 st0o0. Licensed under the [GNU Affero General Public License v3.0](LICENSE) (`AGPL-3.0-only`).
