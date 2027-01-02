@@ -85,7 +85,7 @@ services:
 
   gluetun-at:
     container_name: gluetun-at
-    image: qmcgaw/gluetun@sha256:0d0967e284defb6057872de46664cbad03ab10de0eada59752bf60bcbbe9a4de
+    image: qmcgaw/gluetun@sha256:663048f4e4d141ed513c218893966a73e63dcce6ea679f6bd633db28e05faa2f
     restart: unless-stopped
     cap_add:
       - NET_ADMIN
